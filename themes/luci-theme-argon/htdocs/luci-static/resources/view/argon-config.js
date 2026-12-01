@@ -183,11 +183,29 @@ return view.extend({
 		};
 		o.write = function() {};
 
-		o = s.option(form.Value, 'use_api_key', _('API key'),
-			_('Specify API key for Unsplash or Wallhaven.'));
+		o = s.option(form.Flag, 'main_background', _('Admin page wallpaper'));
+		o.default = '0';
+		o.rmempty = false;
+
+		o = s.option(form.Flag, 'main_glass', _('Admin page glass effect'),
+			_('Turning this off also hides the admin wallpaper and restores the default admin appearance.'));
+		o.default = '1';
+		o.rmempty = false;
+		o.depends('main_background', '1');
+		o.retain = true;
+
+		o = s.option(form.Value, 'unsplash_api_key', _('Unsplash API access key'),
+			_('Required when using Unsplash wallpapers.'));
 		o.password = true;
 		o.depends('online_wallpaper', 'unsplash');
+		o.retain = true;
+		o.rmempty = true;
+
+		o = s.option(form.Value, 'wallhaven_api_key', _('Wallhaven API access key'),
+			_('Used for Wallhaven wallpapers with a collection ID.'));
+		o.password = true;
 		o.depends('online_wallpaper', 'wallhaven');
+		o.retain = true;
 		o.rmempty = true;
 
 		o = s.option(form.Flag, 'use_exact_resolution', _('Use exact resolution'),
