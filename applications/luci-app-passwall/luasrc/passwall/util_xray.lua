@@ -157,7 +157,8 @@ function gen_outbound(flag, node, tag, proxy_table)
 			_flag_proxy_tag = proxy_tag,
 			tag = tag,
 			protocol = node.protocol,
-			mux = (node.protocol ~= "masque") and {
+			-- todo: remove mux
+			mux = (node.protocol ~= "masque" and api.compare_versions(xray_version, "<=", "26.11.9")) and {
 				enabled = (node.mux == "1") and true or false,
 				concurrency = (node.mux == "1" and ((node.mux_concurrency) and tonumber(node.mux_concurrency) or -1)) or nil,
 				xudpConcurrency = (node.mux == "1" and ((node.xudp_concurrency) and tonumber(node.xudp_concurrency) or 8)) or nil
@@ -470,7 +471,12 @@ function gen_outbound(flag, node, tag, proxy_table)
 				mtu = (node.protocol == "wireguard" and node.wireguard_mtu) and tonumber(node.wireguard_mtu) or nil,
 				reserved = (node.protocol == "wireguard" and node.wireguard_reserved) and node.wireguard_reserved or nil,
 				version = (node.protocol == "hysteria") and 2 or nil,
-				level = 0
+				level = 0,
+				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and api.compare_versions(xray_version, ">", "26.11.9")) and {
+					-- Legacy Mux uses negative values to disable the corresponding pool; Multiplex uses 0.
+					concurrency = math.max(0, tonumber(node.mux_concurrency) or 0),
+					xudpConcurrency = math.max(0, tonumber(node.xudp_concurrency) or 8)
+				} or nil
 			}
 		}
 
@@ -1248,11 +1254,10 @@ function gen_config(var)
 				strategy = {
 					type = _node.balancingStrategy,
 					settings = {
-						expected = _node.expected and tonumber(_node.expected) and tonumber(_node.expected) or 2,
-						maxRTT = "1s",
+						expected = math.max(2, tonumber(_node.expected) or 2),
+						maxRTT = math.max(1, tonumber(_node.maxRTT) or 1) .. "s",
 						tolerance = (function(t)
-							t = tonumber(t) or 0
-							if t < 1 then return nil end
+							t = math.max(1, tonumber(t) or 10)
 							if t > 100 then t = 100 end
 							return t / 100
 						end)(_node.tolerance)

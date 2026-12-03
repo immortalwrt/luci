@@ -277,6 +277,9 @@ msgstr "关闭（不使用）"
 msgid "Proxy Mode"
 msgstr "代理模式"
 
+msgid "Rule lists such as Direct, Proxy and Block are enabled by default in preset modes."
+msgstr "预设模式下，直连、代理、屏蔽等规则列表默认启用。"
+
 msgid "Default Proxy Mode"
 msgstr "默认代理模式"
 
@@ -294,6 +297,15 @@ msgstr "GFW 列表"
 
 msgid "Not China List"
 msgstr "中国列表以外"
+
+msgid "Not China List (Mainland Whitelist, Recommended)"
+msgstr "中国列表以外（大陆白名单，推荐）"
+
+msgid "China List (Return Home)"
+msgstr "中国列表（回国）"
+
+msgid "Custom Advanced Combination"
+msgstr "自定义高级组合"
 
 msgid "China List"
 msgstr "中国列表"
@@ -463,6 +475,12 @@ msgstr "优选节点数量"
 
 msgid "The load balancer selects the optimal number of nodes, and traffic is randomly distributed among them."
 msgstr "负载均衡器选出最优节点的个数，流量将在这几个节点中随机分配。"
+
+msgid "Maximum RTT (second)"
+msgstr "最大 RTT（秒）"
+
+msgid "The maximum acceptable RTT duration for speed tests."
+msgstr "最高可接受的测速 RTT 时长。"
 
 msgid "Failure Tolerance (%)"
 msgstr "测速失败率容忍度（%）"
@@ -937,6 +955,12 @@ msgstr "根据 Geo 文件生成规则列表，包括 GFW、中国域名和中国
 
 msgid "GeoSite files without GFW rules cannot generate a GFW list (e.g. the original v2fly/Xray files)."
 msgstr "不含 GFW 规则的 GeoSite 文件无法生成 GFW 列表（如 v2fly/Xray 原版）。"
+
+msgid "Local LAN IP Auto Direct"
+msgstr "LAN 网段自动直连"
+
+msgid "Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core."
+msgstr "自动将路由器 LAN 口的 IP 网段加入直连列表，访问这些网段的流量不经过核心。"
 
 msgid "Enable Geo Data Parsing"
 msgstr "开启 Geo 数据解析"
@@ -1535,8 +1559,11 @@ msgstr "无法移动新文件到：%s"
 msgid "An XHttpObject in JSON format, used for sharing."
 msgstr "JSON 格式的 XHttpObject，用来实现分享。"
 
-msgid "Enable Mux.Cool"
-msgstr "启用 Mux.Cool"
+msgid "Multiplex"
+msgstr "多路复用"
+
+msgid "Mux protocol"
+msgstr "多路复用协议"
 
 msgid "Mux concurrency"
 msgstr "最大并发连接数"
