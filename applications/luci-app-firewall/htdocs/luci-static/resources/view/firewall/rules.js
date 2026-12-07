@@ -83,17 +83,21 @@ function rule_dest_txt(s) {
 }
 
 function rule_limit_txt(s) {
-	const m = String(uci.get('firewall', s, 'limit')).match(/^(\d+)\/([smhd])\w*$/i);
+	const m = String(uci.get('firewall', s, 'limit')).match(/^[ \t]*(!)?[ \t]*(\d+)\/([smhd])\w*$/i);
 	const l = m ? {
-			num:   +m[1],
-			unit:  ({ s: _('second'), m: _('minute'), h: _('hour'), d: _('day') })[m[2]],
+			num:   +m[2], inv: !!m[1],
+			unit:  ({ s: _('second'), m: _('minute'), h: _('hour'), d: _('day') })[m[3].toLowerCase()],
 			burst: uci.get('firewall', s, 'limit_burst')
 		} : null;
 
 	if (!l)
 		return '';
 
-	return fwtool.fmt(_('Limit matching to <var>%{limit.num}</var> packets per <var>%{limit.unit}</var>%{limit.burst? burst <var>%{limit.burst}</var>}'), { limit: l });
+	/* Insert '>' as a node: fwtool.fmt joins markup and assigns innerHTML. */
+	return fwtool.fmt(_('Limit matching to %{limit.inv?%{gt}}<var>%{limit.num}</var> packets per <var>%{limit.unit}</var>%{limit.burst? burst <var>%{limit.burst}</var>}'), {
+		limit: l,
+		gt: E('span', [ '>' ])
+	});
 }
 
 function rule_target_txt(sid, ctHelpers) {
@@ -378,7 +382,8 @@ return view.extend({
 		o.modalonly = true;
 		o.rmempty = true;
 
-		fwtool.addMACOption(s, 'advanced', 'src_mac', _('Source MAC address'), null, hosts);
+		fwtool.addMACOption(s, 'advanced', 'src_mac', _('Source MAC address (range)'),
+			_('Enter a MAC address or a range'), hosts);
 		fwtool.addIPOption(s, 'general', 'src_ip', _('Source address'), null, '', hosts, true);
 
 		o = s.taboption('general', form.Value, 'src_port', _('Source port'));

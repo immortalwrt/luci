@@ -89,6 +89,26 @@ const CBILease6Status = form.DummyValue.extend({
 	}
 });
 
+const CBISelfGeneratedStatus = form.DummyValue.extend({
+	renderWidget(section_id, option_id, cfgvalue) {
+		return E([
+			E('h4', _('Self-generated IPv6 Addresses')),
+			E('table', { 'id': 'self_generated_status_table', 'class': 'table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, _('Interface')),
+					E('th', { 'class': 'th' }, _('Hostname')),
+					E('th', { 'class': 'th' }, _('IPv6 addresses')),
+					E('th', { 'class': 'th' }, _('DUID')),
+					E('th', { 'class': 'th' }, _('Remaining time'))
+				]),
+				E('tr', { 'class': 'tr placeholder' }, [
+					E('td', { 'class': 'td' }, E('em', _('Collecting data...')))
+				])
+			])
+		]);
+	}
+});
+
 function calculateNetwork(addr, mask) {
 	addr = validation.parseIPv4(String(addr));
 
@@ -207,6 +227,60 @@ function isValidMAC(s) {
 	return true;
 }
 
+/* odhcpd's name for a dhcp section's interface */
+function dhcpSectionIface(section) {
+	return section.interface || section['.name'];
+}
+
+/* Do two host sections' interface lists clash? A listed interface beats an empty list */
+function hostIfacesOverlap(a, b) {
+	a = L.toArray(a);
+	b = L.toArray(b);
+	return (!a.length && !b.length) || a.some(i => b.includes(i));
+}
+
+/* The DHCP pool (dhcp section) an IPv4 address belongs to, if any */
+function poolOf(pools, ip) {
+	if (!ip || ip == 'ignore')
+		return null;
+
+	const pool = pools.find(p => {
+		const net_mask = calculateNetwork(ip, p.netmask);
+		return net_mask && net_mask[0] == p.network;
+	});
+
+	return pool ? pool.section_id : null;
+}
+
+/*
+ * Return why two host sections can't share a MAC address, or null. odhcpd applies a host
+ * section only on the interfaces it lists, dnsmasq ignores the list. When dnsmasq serves DHCPv4,
+ * it picks the first host entry for the MAC that fits the client's subnet (an entry without an
+ * address fits every subnet), so only allow sections it can't confuse.
+ */
+function hostMacConflict(pools, odhcpd_v4, mine, other) {
+	if (hostIfacesOverlap(mine.interface, other.interface))
+		return 'interface';
+
+	if (odhcpd_v4)
+		return null;
+
+	if (!mine.ip && !other.ip)
+		return null;
+
+	if (mine.ip == 'ignore' || other.ip == 'ignore')
+		return 'ignore';
+
+	if (!mine.ip || !other.ip)
+		return 'noaddr';
+
+	const p1 = poolOf(pools, mine.ip), p2 = poolOf(pools, other.ip);
+	if (p1 == null || p2 == null)
+		return 'nopool';
+
+	return p1 == p2 ? 'pool' : null;
+}
+
 const reservedTags = {
 	'known': _('known'),
 	'!known': _('!known (not known)'),
@@ -300,43 +374,55 @@ return view.extend({
 						E('em', _('There are no active leases'))
 					);
 
+					const lease6Columns = function(lease, self_generated) {
+						let exp;
+
+						if (lease.expires === false)
+							exp = E('em', _('unlimited'));
+						else if (lease.expires <= 0)
+							exp = E('em', _('expired'));
+						else
+							exp = '%t'.format(lease.expires);
+
+						const hint = lease.macaddr ? hosts[lease.macaddr] : null;
+						const name = hint ? (hint.name || L.toArray(hint.ipaddrs || hint.ipv4)[0] || L.toArray(hint.ip6addrs || hint.ipv6)[0]) : null;
+						let host = null;
+
+						if (name && lease.hostname && lease.hostname != name && lease.ip6addr != name)
+							host = '%s (%s)'.format(lease.hostname, name);
+						else if (lease.hostname)
+							host = lease.hostname;
+						else if (name)
+							host = name;
+
+						const columns = [
+							'%h'.format(host || '-'),
+							lease.ip6addrs ? lease.ip6addrs.join('<br />') : lease.ip6addr,
+							lease.duid,
+							exp
+						];
+
+						if (!self_generated)
+							columns.splice(3, 0, lease.iaid);
+
+						if (L.hasSystemFeature('odhcpd', 'dhcpv6'))
+							columns.unshift(lease.interface || '-');
+
+						return columns;
+					};
+
 					cbi_update_table('#lease6_status_table',
-						leases6.map(function(lease) {
-							let exp;
-
-							if (lease.expires === false)
-								exp = E('em', _('unlimited'));
-							else if (lease.expires <= 0)
-								exp = E('em', _('expired'));
-							else
-								exp = '%t'.format(lease.expires);
-
-							const hint = lease.macaddr ? hosts[lease.macaddr] : null;
-							const name = hint ? (hint.name || L.toArray(hint.ipaddrs || hint.ipv4)[0] || L.toArray(hint.ip6addrs || hint.ipv6)[0]) : null;
-							let host = null;
-
-							if (name && lease.hostname && lease.hostname != name && lease.ip6addr != name)
-								host = '%s (%s)'.format(lease.hostname, name);
-							else if (lease.hostname)
-								host = lease.hostname;
-							else if (name)
-								host = name;
-
-							const columns = [
-								'%h'.format(host || '-'),
-								lease.ip6addrs ? lease.ip6addrs.join('<br />') : lease.ip6addr,
-								lease.duid,
-								lease.iaid,
-								exp
-							];
-
-							if (L.hasSystemFeature('odhcpd', 'dhcpv6'))
-								columns.unshift(lease.interface || '-');
-
-							return columns;
-						}),
+						leases6.filter(lease => !lease.self_generated)
+							.map(lease => lease6Columns(lease, false)),
 						E('em', _('There are no active leases'))
 					);
+
+					if (L.hasSystemFeature('odhcpd', 'dhcpv6'))
+						cbi_update_table('#self_generated_status_table',
+							leases6.filter(lease => lease.self_generated)
+								.map(lease => lease6Columns(lease, true)),
+							E('em', _('There are no self-generated addresses'))
+						);
 				});
 			});
 
@@ -825,17 +911,14 @@ return view.extend({
 			_('Use <code>odhcp</code> for DHCPv4. This will disable DHCPv4 support in <code>dnsmasq</code>.') + '<br />' +
 			_('The DHCPv4 functionality also needs to be enabled on a per-interface basis.'));
 
-		o = s.taboption('general', form.Value, 'leasefile',
-			_('Lease file'),
-			_('File to store active DHCP leases in.'));
-
-		o = s.taboption('general', form.Value, 'leasetrigger',
-			_('Lease trigger'),
-			_('Path to a script to run each time the lease file changes.'));
+		o = s.taboption('general', form.Value, 'leasedir',
+			_('Lease directory'),
+			_('Directory to store the lease files in (one file per interface, their contents are internal to <code>odhcpd</code>).') + '<br />' +
+			_('The files are rewritten whenever a lease changes: a directory on volatile storage (e.g. under <code>/tmp</code>) avoids flash wear.'));
 
 		o = s.taboption('general', form.Value, 'hostsdir',
-			_('Hosts file'),
-			_('Directory to store hosts files (IP address to hostname mapping) in. Used by e.g. <code>dnsmasq</code>.'));
+			_('Hosts directory'),
+			_('Global directory to store hosts files in (IP address to hostname mapping, one file per interface).'));
 
 		o = s.taboption('general', form.Value, 'piodir',
 			_('PIO directory'),
@@ -916,6 +999,16 @@ return view.extend({
 
 	add_leases_cfg(m, hosts, duids, pools, macdata) {
 		const has_dhcpv6 = L.hasSystemFeature('dnsmasq', 'dhcpv6') || L.hasSystemFeature('odhcpd');
+		/* Where odhcpd serves DHCP ('ignore' is dnsmasq-only, a hybrid downstream acts as server) */
+		const dhcp_sections = uci.sections('dhcp', 'dhcp');
+		const odhcpd_v4_on = (s) => L.hasSystemFeature('odhcpd', 'dhcpv4') &&
+			uci.get('dhcp', 'odhcpd', 'maindhcp') == '1' && s.dhcpv4 == 'server';
+		const odhcpd_v6_on = (s) => L.hasSystemFeature('odhcpd') &&
+			(s.dhcpv6 == 'server' || (s.dhcpv6 == 'hybrid' && s.master != '1'));
+		const odhcpd_v4 = dhcp_sections.some(odhcpd_v4_on);
+		const odhcpd_v6 = dhcp_sections.some(odhcpd_v6_on);
+		const dhcp_ifaces = dhcp_sections.filter(s => odhcpd_v4_on(s) || odhcpd_v6_on(s))
+			.map(dhcpSectionIface);
 		let s, o, ss, so;
 
 		s = m.section(form.TypedSection, '__leases__', _('Leases'));
@@ -995,13 +1088,33 @@ return view.extend({
 			const this_macs = this.section.formvalue(section_id, 'mac')
 				.map(function(m) { return m.toUpperCase() });
 
+			const mine = {
+				interface: (odhcpd_v4 || odhcpd_v6) ? this.section.formvalue(section_id, 'interface') : null,
+				ip: this.section.formvalue(section_id, 'ip')
+			};
+
 			for (const host of uci.sections('dhcp', 'host')) {
 				if (host['.name'] == section_id)
 					continue;
 				const host_macs = L.toArray(host.mac).map(function(m) { return m.toUpperCase() });
-				if (host_macs.some(lm => this_macs.includes(lm)))
-					return _('The MAC address %h is already used by another static lease in the same DHCP pool')
-						.format(host_macs.find(lm => this_macs.includes(lm)));
+				if (!host_macs.some(lm => this_macs.includes(lm)))
+					continue;
+				const conflict = (odhcpd_v4 || odhcpd_v6) ? hostMacConflict(pools, odhcpd_v4, mine, host) : 'pool';
+				if (!conflict)
+					continue;
+
+				const mac = host_macs.find(lm => this_macs.includes(lm));
+				const reasons = {
+					'interface': _('Both apply to the same interfaces.'),
+					'ignore': _('One of them ignores the host.'),
+					'noaddr': _('Only one of them has an IPv4 address.'),
+					'nopool': _('One of them has an IPv4 address outside the DHCP pools.')
+				};
+				if (reasons[conflict])
+					return _('The MAC address %h is already used by another static lease.').format(mac) +
+						'\n' + reasons[conflict];
+				return _('The MAC address %h is already used by another static lease in the same DHCP pool')
+					.format(mac);
 			}
 			return isValidMAC(value);
 		}
@@ -1014,7 +1127,15 @@ return view.extend({
 			so.value(mac, hint ? '%s (%s)'.format(mac, hint) : mac);
 		});
 
+		/* MAC validity depends on the interfaces and the IPv4 address too */
+		const revalidateMAC = function(ev, section_id) {
+			const mac = this.section.children.find(c => c.option == 'mac');
+			if (mac)
+				mac.triggerValidation(section_id);
+		};
+
 		so = ss.option(form.Value, 'ip', _('IPv4 address'), _('The IPv4 address for this host, or <em>ignore</em> to ignore DHCP requests from this host.'));
+		so.onchange = revalidateMAC;
 		so.value('ignore', _('Ignore'));
 		so.datatype = 'or(ip4addr,"ignore")';
 		so.validate = function(section, value) {
@@ -1098,14 +1219,31 @@ return view.extend({
 		}
 		so.optional = true;
 
-		so = ss.option(form.Value, 'instance',
-			_('Instance'),
-			_('Dnsmasq instance to which this DHCP host section is bound. If unspecified, the section is valid for all dnsmasq instances.'));
-		so.optional = true;
-		Object.values(L.uci.sections('dhcp', 'dnsmasq')).forEach(function(val, index) {
-			const [name, display_str] = generateDnsmasqInstanceEntry(val);
-			so.value(name, display_str);
-		});
+		if (L.hasSystemFeature('dnsmasq')) {
+			so = ss.option(form.Value, 'instance',
+				_('Instance'),
+				_('Dnsmasq instance to which this DHCP host section is bound. If unspecified, the section is valid for all dnsmasq instances.'));
+			so.optional = true;
+			Object.values(L.uci.sections('dhcp', 'dnsmasq')).forEach(function(val, index) {
+				const [name, display_str] = generateDnsmasqInstanceEntry(val);
+				so.value(name, display_str);
+			});
+		}
+
+		if (odhcpd_v4 || odhcpd_v6) {
+			so = ss.option(widgets.NetworkSelect, 'interface',
+				_('Interfaces'),
+				_('Interfaces on which odhcpd offers this static lease. If unspecified, odhcpd offers it on all interfaces.'));
+			so.multiple = true;
+			so.rmempty = true;
+			so.createlabel = _('custom');
+			so.emptylabel = _('all', 'interfaces');
+			so.keepunknown = true;
+			so.filter = function(section_id, value) {
+				return dhcp_ifaces.includes(value);
+			};
+			so.onchange = revalidateMAC;
+		}
 
 		so = ss.option(form.Flag, 'broadcast',
 			_('Broadcast'),
@@ -1119,5 +1257,8 @@ return view.extend({
 
 		if (has_dhcpv6)
 			s.option(CBILease6Status, '__status6__');
+
+		if (L.hasSystemFeature('odhcpd', 'dhcpv6'))
+			s.option(CBISelfGeneratedStatus, '__status6_self_generated__');
 	}
 });

@@ -349,7 +349,8 @@ static struct {
 	size_t num_odhcpd, off_odhcpd;
 	struct odhcpd_lease {
 		struct blob_attr *attr;
-		const char *ifname;
+		const char *iface;
+		const char *device;
 		int af;
 	} *odhcpd;
 } lease_state = { };
@@ -361,6 +362,7 @@ struct lease_entry {
 	int32_t expire;
 	struct ether_addr mac;
 	char *iface;
+	char *device;
 	char *hostname;
 	char *duid;
 	char *iaid;
@@ -369,6 +371,7 @@ struct lease_entry {
 		struct in6_addr in6;
 	} addr[10];
 	uint8_t mask;
+	bool self_generated;
 	char name[1024];
 };
 
@@ -510,34 +513,43 @@ find_leasefiles(struct uci_context *uci)
 	return found;
 }
 
+enum {
+	ODHCPD_I_DEVICE,
+	ODHCPD_I_LEASES,
+	__ODHCPD_I_MAX
+};
+
+static const struct blobmsg_policy odhcpd_iface_policy[__ODHCPD_I_MAX] = {
+	[ODHCPD_I_DEVICE] = { .name = "device", .type = BLOBMSG_TYPE_STRING },
+	[ODHCPD_I_LEASES] = { .name = "leases", .type = BLOBMSG_TYPE_ARRAY  },
+};
+
 /*
  * Collects the leases from an odhcpd "ipv4leases"/"ipv6leases" reply:
- * { "device": { "<ifname>": { "leases": [ { ... }, ... ] }, ... } }
+ * { "interface": { "<interface>": { "device": "<device>", "leases": [ { ... }, ... ] }, ... } }
  */
 static void
 add_odhcpd_leases(struct blob_attr *msg, int af)
 {
-	static const struct blobmsg_policy device_policy =
-		{ .name = "device", .type = BLOBMSG_TYPE_TABLE };
-	static const struct blobmsg_policy leases_policy =
-		{ .name = "leases", .type = BLOBMSG_TYPE_ARRAY };
-	struct blob_attr *device, *iface, *leases, *cur;
+	static const struct blobmsg_policy ifaces_policy =
+		{ .name = "interface", .type = BLOBMSG_TYPE_TABLE };
+	struct blob_attr *ifaces, *iface, *tb[__ODHCPD_I_MAX], *cur;
 	struct odhcpd_lease *ptr;
 	size_t rem, rem2;
 
 	if (!msg)
 		return;
 
-	blobmsg_parse(&device_policy, 1, &device, blob_data(msg), blob_len(msg));
+	blobmsg_parse(&ifaces_policy, 1, &ifaces, blob_data(msg), blob_len(msg));
 
-	blobmsg_for_each_attr(iface, device, rem) {
+	blobmsg_for_each_attr(iface, ifaces, rem) {
 		if (blobmsg_type(iface) != BLOBMSG_TYPE_TABLE)
 			continue;
 
-		blobmsg_parse(&leases_policy, 1, &leases,
+		blobmsg_parse(odhcpd_iface_policy, __ODHCPD_I_MAX, tb,
 		              blobmsg_data(iface), blobmsg_data_len(iface));
 
-		blobmsg_for_each_attr(cur, leases, rem2) {
+		blobmsg_for_each_attr(cur, tb[ODHCPD_I_LEASES], rem2) {
 			if (blobmsg_type(cur) != BLOBMSG_TYPE_TABLE)
 				continue;
 
@@ -550,7 +562,9 @@ add_odhcpd_leases(struct blob_attr *msg, int af)
 			lease_state.odhcpd = ptr;
 			ptr += lease_state.num_odhcpd++;
 			ptr->attr = cur;
-			ptr->ifname = blobmsg_name(iface);
+			ptr->iface = blobmsg_name(iface);
+			ptr->device = tb[ODHCPD_I_DEVICE]
+			              ? blobmsg_get_string(tb[ODHCPD_I_DEVICE]) : NULL;
 			ptr->af = af;
 		}
 	}
@@ -662,16 +676,22 @@ parse_odhcpd_lease(struct lease_entry *e, struct odhcpd_lease *l)
 	              blobmsg_data(l->attr), blobmsg_data_len(l->attr));
 
 	/* odhcpd also reports leases which have only been offered so far */
-	blobmsg_for_each_attr(cur, tb[ODHCPD_L_FLAGS], rem)
-		if (blobmsg_type(cur) == BLOBMSG_TYPE_STRING &&
-		    !strcmp(blobmsg_get_string(cur), "bound"))
+	blobmsg_for_each_attr(cur, tb[ODHCPD_L_FLAGS], rem) {
+		if (blobmsg_type(cur) != BLOBMSG_TYPE_STRING)
+			continue;
+
+		if (!strcmp(blobmsg_get_string(cur), "bound"))
 			bound = true;
+		else if (!strcmp(blobmsg_get_string(cur), "self-generated"))
+			e->self_generated = true;
+	}
 
 	if (!bound)
 		return false;
 
 	e->af = l->af;
-	e->iface = (char *)l->ifname;
+	e->iface = (char *)l->iface;
+	e->device = (char *)l->device;
 
 	valid = tb[ODHCPD_L_VALID] ? blobmsg_get_u32(tb[ODHCPD_L_VALID]) : UINT32_MAX;
 	e->expire = (valid == UINT32_MAX) ? -1 : (valid > INT32_MAX) ? INT32_MAX : (int32_t)valid;
@@ -2132,6 +2152,9 @@ rpc_luci_get_duid_hints_reply(struct reply_context *rctx)
 		if (lease->iface)
 			blobmsg_add_string(&rctx->blob, "interface", lease->iface);
 
+		if (lease->device)
+			blobmsg_add_string(&rctx->blob, "device", lease->device);
+
 		blobmsg_add_string(&rctx->blob, "duid", lease->duid);
 
 		if (lease->iaid)
@@ -2238,6 +2261,9 @@ rpc_luci_get_dhcp_leases_reply(struct reply_context *rctx)
 			if (lease->iface)
 				blobmsg_add_string(&rctx->blob, "interface", lease->iface);
 
+			if (lease->device)
+				blobmsg_add_string(&rctx->blob, "device", lease->device);
+
 			if (lease->hostname)
 				blobmsg_add_string(&rctx->blob, "hostname", lease->hostname);
 
@@ -2249,6 +2275,9 @@ rpc_luci_get_dhcp_leases_reply(struct reply_context *rctx)
 
 			if (lease->iaid)
 				blobmsg_add_string(&rctx->blob, "iaid", lease->iaid);
+
+			if (lease->self_generated)
+				blobmsg_add_u8(&rctx->blob, "self_generated", true);
 
 			inet_ntop(lease->af, &lease->addr[0].in6, s, sizeof(s));
 			blobmsg_add_string(&rctx->blob, (af == AF_INET) ? "ipaddr" : "ip6addr", s);

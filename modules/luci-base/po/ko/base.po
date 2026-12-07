@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2009-06-10 03:40+0200\n"
-"PO-Revision-Date: 2026-11-19 00:07+0000\n"
+"PO-Revision-Date: 2026-12-05 19:53+0000\n"
 "Last-Translator: Hyeonjeong Lee <hayden@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/openwrt/luci/ko/>"
 "\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n == 1 ? 0 : 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:212
 msgid "!known (not known)"
@@ -46,7 +46,7 @@ msgstr "%d분 전"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:18
 msgid "%dms ago"
-msgstr ""
+msgstr "%dms 전"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:20
 #: protocols/luci-proto-wireguard/htdocs/luci-static/resources/view/wireguard/status.js:23
@@ -84,9 +84,8 @@ msgid ""
 "over Yggdrasil network transparently, utilizing NAT traversal to bypass "
 "intermediary nodes."
 msgstr ""
-"%s 은/는 Yggdrasil network를 통한 연결 지연을 투명하게 줄이는 것을 목표로 하"
-"는 독립적인 프로젝트로서, 중개 노드를 우회하기 위해서 NAT traversal을 활용합"
-"니다."
+"%s는 Yggdrasil 네트워크 연결의 지연 시간을 투명하게 줄이는 것을 목표로 하는 "
+"독립 프로젝트입니다. NAT 트래버설(통과)을 활용하여 중계 노드를 우회합니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/switch.js:35
 msgid "%s is untagged in multiple VLANs!"
@@ -739,9 +738,9 @@ msgid ""
 "internet connection in the mesh) or having the gateway support turned off "
 "entirely (which is the default setting)."
 msgstr ""
-"batman-adv 노드는 서버 모드(메시와 인터넷 연결을 공유) 또는 클라이언트 모드"
-"(메시에서 가장 적합한 인터넷 연결을 검색)로 실행되거나 게이트웨이 지원을 완전"
-"히 비활성화(기본 설정)한 상태로 실행될 수 있습니다."
+"batman-adv 노드는 서버 모드 (인터넷 연결을 Mesh에 공유), 클라이언트 모드 "
+"(Mesh 내에서 가장 적합한 인터넷 연결 탐색), 게이트웨이 기능을 완전히 끈 상태 "
+"(기본 설정)로 동작할 수 있습니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:499
 msgid "A configuration for the device \"%s\" already exists"
@@ -774,7 +773,7 @@ msgstr ""
 
 #: modules/luci-base/htdocs/luci-static/resources/form.js:2464
 msgid "A section named \"%s\" already exists"
-msgstr ""
+msgstr "이미 존재하는 섹션 이름(\"%s\")입니다"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:956
 msgid ""
@@ -1017,7 +1016,7 @@ msgstr "액세스 기술"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:483
 msgctxt "footstrap"
 msgid "Acrylic"
-msgstr ""
+msgstr "아크릴 유리"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:235
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:272
@@ -1164,11 +1163,12 @@ msgid ""
 "interfaces. Choose an acceptable URI <code>tls://</code>, <code>tcp://</"
 "code>, <code>unix://</code> or <code>quic://</code>"
 msgstr ""
-"로컬이 아닌 노드로부터의 피어링 요청을 수락하려면 리스너를 추가하세요. 멀티캐"
-"스트 피어 탐색은 여기에 설정된 리스너와 관계없이 작동합니다. URI 형식: 모든 "
-"인터페이스에서 수신 대기하려면 <code>tls://0.0.0.0:0</code> 또는 <code>tls://"
-"[::]:0</code>을 사용하세요. 허용되는 URI <code>tls://</code>, <code>tcp://</"
-"code>, <code>unix://</code>, <code>quic://</code> 중 1개를 선택하세요"
+"로컬이 아닌 노드로부터의 피어링 요청을 수락하려면 수신 대기 항목을 "
+"추가하세요. 멀티캐스트 피어 탐색은 여기에 설정된 수신 대기와 관계없이 "
+"작동합니다. URI 형식: 모든 인터페이스에서 수신 대기하려면 <code>tls://"
+"0.0.0.0:0</code> 또는 <code>tls://[::]:0</code>을 사용하세요. 허용되는 URI "
+"<code>tls://</code>, <code>tcp://</code>, <code>unix://</code>, <code>quic://"
+"</code> 중 1개를 선택하세요"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js:219
 msgid "Add local domain suffix to names served from hosts files."
@@ -1327,10 +1327,10 @@ msgid ""
 "it is offered. Enabled by default only in Compatibility Mode on a Wi-Fi 7 "
 "(EHT) radio, disabled otherwise."
 msgstr ""
-"GCMP-256 페어와이즈 암호화를 알립니다. Wi-Fi 7 (EHT)에서는 필수이며 그 외의 "
-"경우에도 권장됩니다. 하지만 일부 클라이언트 및 칩셋은 이를 제공할 때 연결에 "
-"실패할 수 있습니다. Wi-Fi 7 (EHT) 무선의 호환성 모드에서만 기본적으로 활성화"
-"되고, 그 외에는 비활성화됩니다."
+"GCMP-256 페어와이즈 암호 알고리듬을 알립니다. Wi-Fi 7 (EHT)에서는 필수이며 "
+"그 외의 경우에도 권장됩니다. 하지만 일부 클라이언트 및 칩셋은 이를 제공할 때 "
+"연결에 실패할 수 있습니다. Wi-Fi 7 (EHT) 무선의 호환성 모드에서만 기본적으로 "
+"활성화되고, 그 외에는 비활성화됩니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2199
 msgid ""
@@ -1369,7 +1369,7 @@ msgstr "에이징 시간"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:50
 msgid "Aggregate Originator Messages"
-msgstr "발신자 메시지 집계"
+msgstr "발신자 메시지 병합"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1786
 msgid "Aggregation device"
@@ -1389,7 +1389,7 @@ msgstr "경보(Alert)"
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:106
 msgctxt "Batman-adv algorithm"
 msgid "Algorithm: %h"
-msgstr ""
+msgstr "알고리듬: %h"
 
 #: modules/luci-base/htdocs/luci-static/resources/network.js:3048
 #: modules/luci-compat/luasrc/model/network.lua:1417
@@ -1568,7 +1568,7 @@ msgstr "항상"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/default-on.js:5
 msgid "Always on (kernel: default-on)"
-msgstr "항상 켜기 (kernel: default-on)"
+msgstr "항상 켜기 (커널: default-on)"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:608
 msgid ""
@@ -1718,7 +1718,7 @@ msgstr "아키텍처"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/diagnostics.js:147
 msgid "Arp-scan"
-msgstr "주변 장치 검색"
+msgstr "ARP 검색"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:799
 msgid "As DHCP-Options; send unsolicited (dnsmasq only)."
@@ -2027,13 +2027,13 @@ msgstr "Batman VLAN 인터페이스"
 
 #: protocols/luci-proto-batman-adv/root/usr/share/luci/menu.d/luci-proto-batman-adv.json:3
 msgid "Batman-adv"
-msgstr ""
+msgstr "Batman-adv"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:92
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:138
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:146
 msgid "Batman-adv Status"
-msgstr ""
+msgstr "Batman-adv 상태"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:81
 msgid ""
@@ -2045,13 +2045,13 @@ msgid ""
 "the other end. Per default fragmentation is enabled and inactive if the "
 "packet fits but it is possible to deactivate the fragmentation entirely."
 msgstr ""
-"Batman-adv는 메시 네트워크를 통해 흐르는 유니캐스트 데이터에 대해 내장된 레이"
-"어 2 단편화 기능을 제공합니다. 이 기능을 통해 표준 이더넷 패킷 크기인 1500 바"
-"이트를 초과하는 MTU 확장이 허용되지 않는 인터페이스/연결에서도 Batman-adv를 "
-"실행할 수 있습니다. 단편화 기능이 활성화되면 Batman-adv는 크기가 초과된 패킷"
-"을 자동으로 단편화하고 수신 측에서 다시 단편화합니다. 기본적으로 단편화는 활"
-"성화되어 있으며, 패킷 크기가 허용 범위 내에 있으면 비활성화되지만, 단편화 기"
-"능을 완전히 비활성화할 수도 있습니다."
+"batman-adv에는 Mesh를 통과하는 유니캐스트 데이터에 대한 2계층 단편화 기능이 "
+"내장되어 있어, 표준 이더넷 패킷 크기인 1500바이트를 초과하여 MTU를 늘릴 수 "
+"없는 인터페이스나 연결에서도 batman-adv를 실행할 수 있습니다. 단편화가 "
+"활성화되면 batman-adv가 크기를 초과하는 패킷을 자동으로 분할하고 수신 측에서 "
+"재조립합니다. 기본적으로 단편화는 활성화되어 있으며 패킷 크기가 허용 범위 "
+"내일 때는 작동하지 않지만, 필요에 따라 단편화 기능을 완전히 비활성화할 수도 "
+"있습니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1055
 msgid "Beacon Interval"
@@ -2148,7 +2148,7 @@ msgstr "비트레이트"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:485
 msgctxt "footstrap"
 msgid "Blur"
-msgstr ""
+msgstr "흐림"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:65
 msgid "Bonding Mode"
@@ -2369,7 +2369,7 @@ msgstr "NIC 수신 직후 패킷 캡처"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:474
 msgctxt "footstrap"
 msgid "Card opacity"
-msgstr ""
+msgstr "카드 불투명도"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:526
 msgctxt "footstrap"
@@ -2590,7 +2590,7 @@ msgstr "초기화 후 chroot할 디렉터리"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1329
 msgid "Cipher"
-msgstr "암호화 알고리듬"
+msgstr "암호 알고리듬"
 
 #: protocols/luci-proto-vpnc/htdocs/luci-static/resources/protocol/vpnc.js:91
 msgid "Cisco UDP encapsulation"
@@ -2702,7 +2702,7 @@ msgstr "충돌 감지"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:310
 msgctxt "footstrap"
 msgid "Colour scheme"
-msgstr ""
+msgstr "색상 구성"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:398
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:650
@@ -2713,7 +2713,7 @@ msgstr "색상"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:493
 msgctxt "footstrap"
 msgid "Colours the page so you can tell routers apart."
-msgstr ""
+msgstr "페이지 색상을 지정하여 라우터를 구분합니다."
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/processes.js:67
 msgid "Command"
@@ -2892,7 +2892,7 @@ msgstr "연결 시간"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:33
 msgid "Connected on Hardware Interface"
-msgstr ""
+msgstr "연결된 하드웨어 인터페이스"
 
 #: modules/luci-base/htdocs/luci-static/resources/network.js:9
 #: modules/luci-compat/luasrc/model/network.lua:27
@@ -3016,7 +3016,7 @@ msgstr ""
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:575
 msgctxt "footstrap"
 msgid "Could not save to the router. Reload the page and try again."
-msgstr ""
+msgstr "라우터에 저장하지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:748
 msgid "Count"
@@ -3113,7 +3113,7 @@ msgstr ""
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/timer.js:6
 msgid "Custom flash interval (kernel: timer)"
-msgstr "깜빡임 간격 직접 설정 (kernel: timer)"
+msgstr "깜빡임 간격 직접 설정 (커널: timer)"
 
 #: protocols/luci-proto-modemmanager/htdocs/luci-static/resources/protocol/modemmanager.js:171
 msgid "Custom: Use different options (these options are prefixed with %s)."
@@ -3456,7 +3456,7 @@ msgstr "삭제"
 
 #: modules/luci-base/htdocs/luci-static/resources/ui.js:3842
 msgid "Delete file…"
-msgstr ""
+msgstr "파일 삭제…"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/repokeys.js:69
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/repokeys.js:83
@@ -3578,7 +3578,7 @@ msgstr "장치"
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:97
 msgctxt "Batman-adv device heading"
 msgid "Device \"%h\""
-msgstr ""
+msgstr "장치 \"%h\""
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1000
 msgid "Device Configuration"
@@ -3890,7 +3890,7 @@ msgstr ""
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6tap.js:93
 #: protocols/luci-proto-ipip/htdocs/luci-static/resources/protocol/ipip.js:70
 msgid "Do not create host route to peer (optional)."
-msgstr ""
+msgstr "피어로 향하는 호스트 경로를 생성하지 않습니다. (선택 사항)"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:442
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js:286
@@ -4185,7 +4185,7 @@ msgstr "EAP 방식"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:63
 msgid "ELP Interval"
-msgstr ""
+msgstr "ELP 주기"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1798
 msgid "Each STA is assigned its own AP_VLAN interface."
@@ -4368,6 +4368,12 @@ msgid ""
 "sure to enable additional wireless client isolation options ('isolate' and "
 "'bridge_isolate') for all associated wireless interfaces on all APs."
 msgstr ""
+"AP 격리를 활성화하면 이 AP의 해당 Batman VLAN에 연결된 무선 클라이언트를 "
+"다른 AP의 동일 Batman VLAN에 연결된 무선 클라이언트로부터 격리합니다. 모든 "
+"AP에서 이 Batman VLAN에 연결된 모든 무선 클라이언트를 서로 완전히 "
+"격리하려면, 모든 AP에서 이 옵션을 활성화하는 동시에 관련된 모든 무선 "
+"인터페이스에서도 추가 무선 클라이언트 격리 옵션 ('isolate' 및 "
+"'bridge_isolate')을 반드시 활성화해야 합니다."
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/connections.js:279
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/connections.js:495
@@ -4528,6 +4534,8 @@ msgid ""
 "sent back. Otherwise defaults including the platform, architecture and "
 "Yggdrasil version are included."
 msgstr ""
+"노드 정보 프라이버시를 활성화하면 “노드 정보”에 지정된 항목만 반환됩니다. "
+"비활성화하면 플랫폼, 아키텍처, Yggdrasil 버전 같은 기본값이 포함됩니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:804
 msgid "Enable or disable DHCPv4 services on this interface."
@@ -5248,7 +5256,7 @@ msgstr "설치 중…"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:481
 msgctxt "footstrap"
 msgid "Flat"
-msgstr ""
+msgstr "판유리"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:860
 msgid "Follow"
@@ -5261,7 +5269,7 @@ msgstr "Footstrap"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:186
 msgctxt "footstrap"
 msgid "Footstrap needs OpenWrt 24.10.3 or newer."
-msgstr ""
+msgstr "Footstrap을 사용하려면 OpenWrt 24.10.3 이상이 필요합니다."
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:629
 msgctxt "footstrap"
@@ -5465,7 +5473,7 @@ msgstr "출발지"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:482
 msgctxt "footstrap"
 msgid "Frosted"
-msgstr ""
+msgstr "서리 유리"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/netdev.js:32
 msgid "Full Duplex"
@@ -5506,7 +5514,7 @@ msgstr "GBP"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2195
 msgid "GCMP-256 pairwise cipher"
-msgstr "GCMP-256 페어와이즈 암호화"
+msgstr "GCMP-256 페어와이즈 암호"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:136
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:194
@@ -5700,7 +5708,7 @@ msgstr "DSL 상태 표시에 관한 접근 권한 부여"
 
 #: protocols/luci-proto-batman-adv/root/usr/share/rpcd/acl.d/luci-proto-batman-adv.json:3
 msgid "Grant access to LuCI Batman-adv procedures"
-msgstr ""
+msgstr "LuCI Batman-adv 프로시저에 접근 권한 부여"
 
 #: protocols/luci-proto-openconnect/root/usr/share/rpcd/acl.d/luci-openconnect.json:3
 msgid "Grant access to LuCI OpenConnect procedures"
@@ -5884,7 +5892,7 @@ msgstr "읽기 어려운 %s — 큰 텍스트 전용"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:111
 msgid "Hardware Interfaces"
-msgstr ""
+msgstr "하드웨어 인터페이스"
 
 #: modules/luci-base/htdocs/luci-static/resources/protocol/dhcp.js:45
 #: protocols/luci-proto-ipv6/htdocs/luci-static/resources/protocol/dhcpv6.js:48
@@ -5893,7 +5901,7 @@ msgstr "하드웨어 주소"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/heartbeat.js:6
 msgid "Heartbeat interval (kernel: heartbeat)"
-msgstr "하트비트 간격 (kernel: heartbeat)"
+msgstr "하트비트 간격 (커널: heartbeat)"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:1049
 msgid "Hello interval"
@@ -6032,7 +6040,7 @@ msgstr "LED가 켜진 상태로 유지되는 시간 (밀리초 단위)"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/iptables.js:279
 msgid "Human-readable counters"
-msgstr ""
+msgstr "읽기 쉬운 카운터"
 
 #: protocols/luci-proto-hnet/htdocs/luci-static/resources/protocol/hnet.js:24
 msgid "Hybrid"
@@ -6512,6 +6520,8 @@ msgid ""
 "If not listed, please open the drop-down list and type in the name of the "
 "Batman VLAN device in the 'custom' field."
 msgstr ""
+"목록에 없으면 드롭다운 목록을 열고 '사용자 지정' 입력란에 Batman VLAN 장치 "
+"이름을 입력하세요."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1332
 msgid ""
@@ -6560,6 +6570,11 @@ msgid ""
 "very slow process as the swap-device cannot be accessed with the high "
 "datarates of the <abbr title=\"Random Access Memory\">RAM</abbr>."
 msgstr ""
+"물리 메모리가 부족하면 사용하지 않는 데이터를 스왑 장치로 임시 스왑하여 "
+"사용할 수 있는 <abbr title=\"랜덤 액세스 메모리(Random Access Memory)\">RAM</"
+"abbr> 용량을 늘릴 수 있습니다. 스왑 장치는 <abbr title=\"랜덤 액세스 메모리"
+"(Random Access Memory)\">RAM</abbr>의 높은 데이터 전송 속도로 접근할 수 없어 "
+"데이터 스왑은 매우 느린 과정이라는 점에 유의하세요."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:1018
 msgid "Ignore"
@@ -6628,6 +6643,8 @@ msgid ""
 "In bridged LAN setups it is advisable to enable the bridge loop avoidance in "
 "order to avoid broadcast loops that can bring the entire LAN to a standstill."
 msgstr ""
+"브리지로 구성된 LAN 환경에서는 브리지 루프 방지를 활성화하여 전체 LAN을 "
+"마비시킬 수 있는 브로드캐스트 루프를 막는 것이 좋습니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:724
 msgid "In order to Set this Tag"
@@ -6996,12 +7013,12 @@ msgstr "잘못된 IPv6 주소"
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gre.js:78
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:83
 msgid "Invalid TOS value, expected 00..FF or inherit"
-msgstr ""
+msgstr "잘못된 TOS 값. 00..FF 또는 inherit 입력 필요"
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6.js:83
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6tap.js:88
 msgid "Invalid Traffic Class value, expected 00..FF or inherit"
-msgstr ""
+msgstr "잘못된 트래픽 클래스 값. 00..FF 또는 inherit 입력 필요"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/switch.js:283
 msgid "Invalid VLAN ID given! Only IDs between %d and %d are allowed."
@@ -7113,11 +7130,11 @@ msgstr "네트워크 연결"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2255
 msgid "Join Network: Wireless Scan"
-msgstr "네트워크 연결: 무선 스캔 결과"
+msgstr "네트워크 연결: 무선 검색"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2559
 msgid "Joining Network: %q"
-msgstr "네트워크 접속: %q"
+msgstr "네트워크 연결 중: %q"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/routes.js:187
 msgid "Jump to rule"
@@ -7314,7 +7331,7 @@ msgstr ""
 
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:147
 msgid "Last Error"
-msgstr ""
+msgstr "마지막 오류"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:1102
 msgid "Last member interval"
@@ -7322,7 +7339,7 @@ msgstr "최종 멤버 간격"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:31
 msgid "Last seen"
-msgstr ""
+msgstr "마지막 확인"
 
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:143
 msgid "Latency"
@@ -7573,7 +7590,7 @@ msgstr "수신 대기 주소"
 
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:260
 msgid "Listen for peers"
-msgstr ""
+msgstr "피어 수신 대기"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:430
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js:274
@@ -7879,11 +7896,13 @@ msgid ""
 "Logical network from which to select the local endpoint if local IPv6 "
 "address is empty and no WAN IPv6 is available (optional)."
 msgstr ""
+"로컬 IPv6 주소가 비어 있고 WAN IPv6를 사용할 수 없을 때 로컬 종단을 선택할 "
+"논리 네트워크입니다. (선택 사항)"
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:57
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6tap.js:62
 msgid "Logical network to which the tunnel will be added (bridged) (optional)."
-msgstr ""
+msgstr "터널을 추가(브리지 연결)할 논리 네트워크입니다. (선택 사항)"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:1224
 msgid "Loose filtering"
@@ -8016,7 +8035,7 @@ msgstr "주요 모드"
 msgid ""
 "Make sure to clone the root filesystem using something like the commands "
 "below:"
-msgstr ""
+msgstr "아래 명령어와 유사한 방식으로 루트 파일시스템을 복제해야 합니다:"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:1589
 msgid "Management"
@@ -8141,7 +8160,7 @@ msgstr "매칭 옵션 입력 형식: %s."
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:480
 msgctxt "footstrap"
 msgid "Material"
-msgstr ""
+msgstr "재질"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1043
 msgid "Max <abbr title=\"Router Advertisement\">RA</abbr> interval"
@@ -8200,7 +8219,7 @@ msgstr "EDNS0 UDP 패킷의 최대 허용 크기."
 #: protocols/luci-proto-mbim/htdocs/luci-static/resources/protocol/mbim.js:125
 #: protocols/luci-proto-qmi/htdocs/luci-static/resources/protocol/qmi.js:113
 msgid "Maximum amount of seconds to wait for the modem to become ready"
-msgstr ""
+msgstr "모뎀이 준비될 때까지 대기하는 최대 시간(초)입니다"
 
 #: protocols/luci-proto-vxlan/htdocs/luci-static/resources/protocol/vxlan.js:91
 #: protocols/luci-proto-vxlan/htdocs/luci-static/resources/protocol/vxlan6.js:91
@@ -8293,7 +8312,7 @@ msgstr "메뉴"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:478
 msgctxt "footstrap"
 msgid "Menu opacity"
-msgstr ""
+msgstr "메뉴 불투명도"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:164
 msgid "Mesh ID"
@@ -8411,7 +8430,7 @@ msgstr "모바일 네트워크 코드(MNC)"
 
 #: protocols/luci-proto-modemmanager/htdocs/luci-static/resources/view/modemmanager/status.js:98
 msgid "Mobile Number"
-msgstr ""
+msgstr "모바일 번호"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1920
 msgid "Mobility Domain"
@@ -8432,7 +8451,7 @@ msgstr "모드"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:311
 msgctxt "footstrap"
 msgid "Mode"
-msgstr ""
+msgstr "모드"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js:67
 #: protocols/luci-proto-modemmanager/htdocs/luci-static/resources/view/modemmanager/status.js:83
@@ -8473,7 +8492,7 @@ msgstr "모뎀 정보 조회 실패"
 #: protocols/luci-proto-ncm/htdocs/luci-static/resources/protocol/ncm.js:119
 #: protocols/luci-proto-qmi/htdocs/luci-static/resources/protocol/qmi.js:113
 msgid "Modem init timeout"
-msgstr "모뎀 초기화 대기 시간"
+msgstr "모뎀 초기화 타임아웃"
 
 #: protocols/luci-proto-modemmanager/htdocs/luci-static/resources/protocol/modemmanager.js:21
 msgid "ModemManager"
@@ -8714,11 +8733,11 @@ msgstr "Nebula 네트워크"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:30
 msgid "Neighbor"
-msgstr ""
+msgstr "이웃"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:113
 msgid "Neighbors"
-msgstr ""
+msgstr "이웃"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1977
 msgid "Neighbour Report"
@@ -8743,7 +8762,7 @@ msgstr "네트워크"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:104
 msgid "Network Coding"
-msgstr ""
+msgstr "네트워크 코딩"
 
 #: protocols/luci-proto-ncm/htdocs/luci-static/resources/protocol/ncm.js:76
 msgid "Network Mode"
@@ -8764,12 +8783,12 @@ msgstr "네트워크 주소"
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routes.js:168
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:200
 msgid "Network and its mask that define the size of the destination"
-msgstr ""
+msgstr "목적지 범위를 정의하는 네트워크 및 마스크"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routes.js:173
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:205
 msgid "Network and its mask that define which source addresses use this route"
-msgstr ""
+msgstr "이 경로를 사용할 출발지 주소를 정의하는 네트워크 및 마스크"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:560
 msgid "Network boot image"
@@ -8786,7 +8805,7 @@ msgstr "네트워크 장치"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/netdev.js:7
 msgid "Network device activity (kernel: netdev)"
-msgstr "네트워크 장치 활동 (kernel: netdev)"
+msgstr "네트워크 장치 활동 (커널: netdev)"
 
 #: modules/luci-base/htdocs/luci-static/resources/network.js:15
 #: modules/luci-compat/luasrc/model/network.lua:33
@@ -8881,7 +8900,7 @@ msgstr "아니요"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:120
 msgid "No Batman-adv interfaces configured or active."
-msgstr ""
+msgstr "Batman-adv 인터페이스를 설정하지 않았거나 활성 상태 아님."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:736
 msgid "No DHCP Server configured for this interface"
@@ -8993,7 +9012,7 @@ msgstr ""
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:68
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:71
 msgid "No hardifs associated"
-msgstr ""
+msgstr "연결된 하드웨어 인터페이스 없음"
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gre.js:86
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:91
@@ -9030,7 +9049,7 @@ msgstr "부정 캐싱 비활성화"
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:37
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:40
 msgid "No neighbors connected"
-msgstr ""
+msgstr "연결된 이웃 없음"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js:816
 msgid "No nftables ruleset loaded."
@@ -9097,7 +9116,7 @@ msgstr "노드 정보"
 
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:250
 msgid "Node info privacy"
-msgstr ""
+msgstr "노드 정보 프라이버시"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:65
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:92
@@ -9171,7 +9190,7 @@ msgstr "연결되지 않음"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:82
 msgid "Not overridden"
-msgstr ""
+msgstr "재정의되지 않음"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:87
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:143
@@ -9696,7 +9715,7 @@ msgstr "순위. 메트릭 값이 가장 낮은 경로가 먼저 매칭됩니다"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:55
 msgid "Originator Interval"
-msgstr ""
+msgstr "발신자 메시지 주기"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/connections.js:450
 msgid "Other:"
@@ -9775,7 +9794,7 @@ msgstr "IPv6 라우팅 테이블 덮어쓰기"
 #: protocols/luci-proto-sstp/htdocs/luci-static/resources/protocol/sstp.js:66
 #: protocols/luci-proto-vti/htdocs/luci-static/resources/protocol/vti.js:55
 msgid "Override MTU"
-msgstr "MTU 수동 설정"
+msgstr "MTU 재정의"
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gre.js:74
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:79
@@ -10313,7 +10332,7 @@ msgstr "사용자 이름과 비밀번호를 입력해 주세요."
 msgid ""
 "Please open the drop-down list and select or type in the name of the Batman "
 "VLAN device."
-msgstr ""
+msgstr "드롭다운 목록을 열어 Batman VLAN 장치 이름을 선택하거나 직접 입력하세요."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/switch-vlan.js:57
 msgid "Please review the configuration via the legacy"
@@ -10555,6 +10574,8 @@ msgid ""
 "Presume peer to be dead after given amount of LCP echo failures, use 0 to "
 "ignore failures"
 msgstr ""
+"지정된 횟수만큼 LCP 에코가 실패하면 피어를 응답 없음 상태로 간주합니다. "
+"실패를 무시하려면 0을 사용하세요"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1246
 msgid "Prevents client-to-client communication"
@@ -10576,6 +10597,8 @@ msgid ""
 "Prevents one wireless client to talk to another. This setting only affects "
 "packets without any VLAN tag (untagged packets)."
 msgstr ""
+"무선 클라이언트 간 직접 통신을 차단합니다. 이 설정은 VLAN 태그가 없는 패킷 "
+"(Untagged 패킷)에만 적용됩니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/routes.js:218
 msgid ""
@@ -10791,6 +10814,8 @@ msgid ""
 "routers to make informed decisions about the optimal path to forward data "
 "packets"
 msgstr ""
+"라우터가 데이터 패킷을 전달할 최적의 경로를 판단할 수 있도록 목적지까지의 "
+"비용 또는 거리를 수치화한 값"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1634
 msgid "Quartile"
@@ -10891,7 +10916,7 @@ msgstr "RSN 사전 인증"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1093
 msgid "RSSI threshold for joining mesh"
-msgstr "Mesh 참여 RSSI 임계값"
+msgstr "Mesh 연결 RSSI 임계값"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1048
 msgid "RTS/CTS Threshold"
@@ -11312,7 +11337,7 @@ msgstr "저장소 공개 키"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:32
 msgid "Reported Throughput"
-msgstr ""
+msgstr "보고된 처리량"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/repokeys.js:222
 msgid "Repository Public Keys"
@@ -11527,12 +11552,14 @@ msgstr "기본값으로 초기화"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:539
 msgctxt "footstrap"
 msgid "Reset to router"
-msgstr ""
+msgstr "라우터 설정으로 초기화"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:634
 msgctxt "footstrap"
 msgid "Reset to router — drop this browser's changes and follow the router."
 msgstr ""
+"라우터 설정으로 초기화 — 이 브라우저의 변경 사항을 버리고 라우터 설정을 "
+"따릅니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dns.js:204
 msgid "Resolv &amp; Hosts Files"
@@ -11607,7 +11634,7 @@ msgstr ""
 #: protocols/luci-proto-yggdrasil/htdocs/luci-static/resources/protocol/yggdrasil.js:369
 msgid ""
 "Retrieve the listener addresses from the Yggdrasil interface configuration."
-msgstr ""
+msgstr "Yggdrasil 인터페이스 설정에서 수신 대기 주소를 가져옵니다."
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:1524
 msgid "Retry indefinitely on HTTP proxy errors"
@@ -11720,7 +11747,7 @@ msgstr ""
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/mounts.js:277
 msgid "Root preparation"
-msgstr ""
+msgstr "루트 준비"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:636
 msgid "Round robin"
@@ -12009,8 +12036,8 @@ msgid ""
 "Save to router — store this look on the router. Browsers with a look of "
 "their own keep it."
 msgstr ""
-"라우터에 저장 — 이 테마 외관을 라우터에 저장합니다. 자체 외관을 사용하는 브라"
-"우저는 그대로 유지합니다."
+"라우터에 저장 — 현재 외관을 라우터에 저장합니다. 자체 외관을 사용하는 "
+"브라우저는 그대로 유지합니다."
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:564
 msgctxt "footstrap"
@@ -12029,7 +12056,7 @@ msgstr "크기"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:960
 msgid "Scan"
-msgstr "스캔"
+msgstr "검색"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1613
 msgid "Scan this QR code with the client device."
@@ -12446,7 +12473,7 @@ msgstr "빈 체인 표시"
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/iptables.js:279
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/iptables.js:341
 msgid "Show raw counters"
-msgstr "원시 데이터 표시"
+msgstr "원시 카운터 표시"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:580
 msgid "Shutdown this interface"
@@ -12795,6 +12822,9 @@ msgid ""
 "header inherits the value of the inner header) or an hexadecimal value "
 "<code>00..FF</code> (optional)."
 msgstr ""
+"TOS(서비스 유형)를 지정합니다. <code>inherit</code> (외부 헤더가 내부 헤더의 "
+"값을 상속) 또는 16진수 값 <code>00..FF</code>를 사용할 수 있습니다. (선택 "
+"사항)"
 
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/gretap.js:74
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6.js:74
@@ -12821,6 +12851,9 @@ msgid ""
 "inherits the value of the inner header) or an hexadecimal value "
 "<code>00..FF</code> (optional)."
 msgstr ""
+"트래픽 클래스를 지정합니다. <code>inherit</code> (외부 헤더가 내부 헤더의 "
+"값을 상속) 또는 16진수 값 <code>00..FF</code>를 사용할 수 있습니다. (선택 "
+"사항)"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:640
 msgid "Specify a placeholder gateway for routes"
@@ -12922,12 +12955,12 @@ msgstr "검색어를 입력하세요"
 
 #: modules/luci-base/htdocs/luci-static/resources/ui.js:5777
 msgid "Starting configuration apply…"
-msgstr "구성 적용 시작하는 중…"
+msgstr "설정 적용 시작 중…"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:2253
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/channel_analysis.js:487
 msgid "Starting wireless scan..."
-msgstr "무선 스캔 시작하는 중..."
+msgstr "무선 검색 시작 중..."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/startup.js:109
 #: modules/luci-mod-system/root/usr/share/luci/menu.d/luci-mod-system.json:113
@@ -12941,7 +12974,7 @@ msgstr "상태"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/none.js:6
 msgid "Static (kernel: none)"
-msgstr ""
+msgstr "고정 (커널: none)"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/routes.js:34
 msgid "Static IPv4 Routes"
@@ -13015,7 +13048,7 @@ msgstr "새로 고침 중지"
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/25_storage.js:38
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/fs-overview.js:16
 msgid "Storage"
-msgstr "저장 공간"
+msgstr "스토리지"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:397
 msgctxt "footstrap"
@@ -13202,7 +13235,7 @@ msgstr "시스템이 복구 (initramfs) 모드로 실행 중입니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1912
 msgid "TCP Layer 3 Master Device (tcp_l3mdev) accept"
-msgstr "레이어 3 마스터 장치 TCP (tcp_l3mdev) 허용"
+msgstr "TCP 3계층 마스터 장치 (tcp_l3mdev) 허용"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js:73
 msgctxt "nft tcp option maxseg size"
@@ -13246,7 +13279,7 @@ msgstr "TFTP 서버 루트"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:1109
 msgid "TLS 1.3 or newer cipher"
-msgstr "TLS 1.3 이상 암호화 알고리듬"
+msgstr "TLS 1.3 이상 암호 알고리듬"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:1283
 msgid "TLS cert profile"
@@ -13254,7 +13287,7 @@ msgstr "TLS 인증서 프로필"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:1065
 msgid "TLS cipher"
-msgstr "TLS 암호화 알고리듬"
+msgstr "TLS 암호 알고리듬"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:274
 msgid "TOS passthrough (applies to IPv4 only)"
@@ -13344,7 +13377,7 @@ msgstr "종료"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:356
 msgctxt "footstrap"
 msgid "Text size"
-msgstr ""
+msgstr "글자 크기"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/fs-assets.js:19
 msgctxt "footstrap"
@@ -13473,7 +13506,7 @@ msgstr ""
 #: protocols/luci-proto-vti/htdocs/luci-static/resources/protocol/vti.js:40
 msgid ""
 "The IPv4 address or the fully-qualified domain name of the remote tunnel end."
-msgstr ""
+msgstr "원격 터널 종단의 IPv4 주소 또는 정규화된 도메인 이름(FQDN)입니다."
 
 #: protocols/luci-proto-vxlan/htdocs/luci-static/resources/protocol/vxlan6.js:41
 msgid "The IPv6 address or the fully-qualified domain name of the remote end."
@@ -13483,7 +13516,7 @@ msgstr ""
 #: protocols/luci-proto-gre/htdocs/luci-static/resources/protocol/grev6tap.js:42
 msgid ""
 "The IPv6 address or the fully-qualified domain name of the remote tunnel end."
-msgstr ""
+msgstr "원격 터널 종단의 IPv6 주소 또는 정규화된 도메인 이름(FQDN)입니다."
 
 #: protocols/luci-proto-ipv6/htdocs/luci-static/resources/protocol/6rd.js:53
 #: protocols/luci-proto-ipv6/htdocs/luci-static/resources/protocol/map.js:59
@@ -13510,7 +13543,7 @@ msgstr "LED가 항상 켜진 상태를 유지합니다."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/led-trigger/none.js:7
 msgid "The LED stays in the configured default state, on or off."
-msgstr ""
+msgstr "LED가 설정된 기본 상태 (켜짐 또는 꺼짐)로 유지됩니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/dhcp.js:1003
 msgid ""
@@ -13558,7 +13591,7 @@ msgstr ""
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routes.js:169
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:201
 msgid "The address through which this %s is reachable"
-msgstr ""
+msgstr "이 %s에 도달하기 위해 거치는 주소"
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:45
 msgid "The algorithm that is used to discover mesh routes"
@@ -13663,7 +13696,7 @@ msgstr "LuCI가 정상적으로 작동하려면 기존 네트워크 설정을 �
 msgid ""
 "The existing wireless configuration needs to be changed for LuCI to function "
 "properly."
-msgstr "LuCI가 제대로 작동하려면 기존 무선 구성이 변경되어야 합니다."
+msgstr "LuCI가 정상적으로 작동하려면 기존 무선 설정을 변경해야 합니다."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/flash.js:222
 msgid ""
@@ -13951,11 +13984,14 @@ msgid ""
 "the router's opacity is not used here. Set it in this browser to turn the "
 "glass on anyway."
 msgstr ""
+"시스템에서 투명도 감소를 요청하고 있으므로 (Windows의 경우: 투명 효과) "
+"여기서는 라우터의 불투명도 설정을 사용하지 않습니다. 유리 효과를 켜려면 이 "
+"브라우저에서 직접 설정하세요."
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:295
 msgctxt "footstrap"
 msgid "The system asks for more contrast, so surfaces stay solid."
-msgstr ""
+msgstr "시스템에서 고대비를 요청하고 있으므로 표면이 불투명하게 유지됩니다."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/flash.js:98
 msgid ""
@@ -14039,6 +14075,8 @@ msgid ""
 "The value specifies the interval (milliseconds) in which batman-adv floods "
 "the network with its protocol information."
 msgstr ""
+"batman-adv가 네트워크에 프로토콜 정보를 플러딩(전파)하는 주기 (밀리초)를 "
+"지정합니다."
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:399
 msgctxt "footstrap"
@@ -14092,6 +14130,9 @@ msgid ""
 "here lasts until you reload. Saving to the router still works and applies to "
 "every browser."
 msgstr ""
+"이 브라우저는 설정을 저장하지 않으므로 (사이트 데이터가 차단됨) 변경 사항이 "
+"새로 고침할 때까지만 유지됩니다. 라우터에 저장하는 기능은 정상 작동하며 모든 "
+"브라우저에 적용됩니다."
 
 #: protocols/luci-proto-openconnect/htdocs/luci-static/resources/protocol/openconnect.js:48
 #: protocols/luci-proto-openfortivpn/htdocs/luci-static/resources/protocol/openfortivpn.js:56
@@ -14134,6 +14175,11 @@ msgid ""
 "selector but rather go to the Wireless settings and select this Interface as "
 "a network from there."
 msgstr ""
+"위의 물리 장치를 연결할 batman-adv 장치입니다. 목록이 비어 있다면 먼저 하나 "
+"생성해야 합니다. Mesh 트래픽을 유선 네트워크 장치를 통해 전달하려면 위의 "
+"장치 선택기에서 해당 장치를 선택하세요. batman-adv 인터페이스를 Wi-Fi Mesh에 "
+"할당하려면 장치 선택기에서 장치를 선택하지 말고 무선 설정으로 이동하여 "
+"네트워크에서 이 인터페이스를 선택하세요."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/startup.js:116
 msgid ""
@@ -14233,6 +14279,8 @@ msgid ""
 "This page requires a batctl version with JSON debug tables support to work, "
 "but the current version doesn't seem to support them."
 msgstr ""
+"이 페이지를 사용하려면 JSON 디버그 테이블을 지원하는 batctl 버전이 "
+"필요하지만, 현재 버전은 이를 지원하지 않는 것으로 보입니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1896
 msgid "This prefix is randomly generated at first install."
@@ -14267,7 +14315,7 @@ msgstr "이 라우터에 해당 테마의 번역이 설치되어 있지 않습�
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/view/batman-adv/status.js:64
 msgid "Throughput Override"
-msgstr ""
+msgstr "처리량 재정의"
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/system.js:155
 msgid "Time Format"
@@ -14324,7 +14372,7 @@ msgstr "시간대"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:491
 msgctxt "footstrap"
 msgid "Tint"
-msgstr ""
+msgstr "색조"
 
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:498
 msgctxt "footstrap"
@@ -14468,7 +14516,7 @@ msgstr "송신 패킷"
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:473
 msgctxt "footstrap"
 msgid "Transparency"
-msgstr ""
+msgstr "투명도"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js:85
 msgctxt "nft @th,off,len"
@@ -14543,7 +14591,7 @@ msgstr "UC"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1916
 msgid "UDP Layer 3 Master Device (udp_l3mdev) accept"
-msgstr "레이어 3 마스터 장치 UDP (udp_l3mdev) 허용"
+msgstr "UDP 3계층 마스터 장치 (udp_l3mdev) 허용"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/nftables.js:62
 msgctxt "nft udp dport"
@@ -14699,7 +14747,7 @@ msgstr "Unet"
 
 #: modules/luci-base/htdocs/luci-static/resources/fs.js:109
 msgid "Unexpected reply data format"
-msgstr "예기치 않은 응답 데이터 형식"
+msgstr "예기치 못한 응답 데이터 형식"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1894
 msgid ""
@@ -14987,7 +15035,7 @@ msgstr "MII 확인 결과 대신 캐리어(Carrier) 상태를 사용합니다"
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1266
 #: protocols/luci-proto-mbim/htdocs/luci-static/resources/protocol/mbim.js:149
 msgid "Use custom DNS servers"
-msgstr "사용자 정의 DNS 서버 사용"
+msgstr "사용자 지정 DNS 서버 사용"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1258
 #: protocols/luci-proto-mbim/htdocs/luci-static/resources/protocol/mbim.js:134
@@ -15071,7 +15119,7 @@ msgstr ""
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:279
 msgctxt "footstrap"
 msgid "Use the palette's"
-msgstr ""
+msgstr "팔레트 색상 사용"
 
 #: protocols/luci-proto-openvpn/htdocs/luci-static/resources/protocol/openvpn.js:236
 msgid "Use these PVIDs"
@@ -15455,6 +15503,8 @@ msgid ""
 "When enabled network coding increases the WiFi throughput by combining "
 "multiple frames into a single frame, thus reducing the needed air time."
 msgstr ""
+"활성화하면 여러 프레임을 단일 프레임으로 결합하여 필요한 에어타임(무선 전송 "
+"시간)을 줄임으로써 WiFi 처리량을 높입니다."
 
 #: protocols/luci-proto-batman-adv/htdocs/luci-static/resources/protocol/batadv.js:76
 msgid ""
@@ -15497,6 +15547,8 @@ msgid ""
 "When running the mesh over multiple WiFi interfaces per node batman-adv is "
 "capable of optimizing the traffic flow to gain maximum performance."
 msgstr ""
+"각 노드에서 여러 WiFi 인터페이스를 통해 Mesh를 운영할 때 batman-adv가 트래픽 "
+"흐름을 최적화하여 최대 성능을 낼 수 있도록 합니다."
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:1938
 msgid ""
@@ -15534,7 +15586,7 @@ msgstr ""
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routes.js:167
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:199
 msgid "Which is used to access this %s"
-msgstr ""
+msgstr "이 %s에 접근하는 데 사용되는 장치"
 
 #: modules/luci-compat/luasrc/view/cbi/wireless_modefreq.htm:194
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js:581
@@ -15696,7 +15748,7 @@ msgstr ""
 #: themes/luci-theme-footstrap/htdocs/luci-static/resources/view/footstrap/appearance.js:282
 msgctxt "footstrap"
 msgid "Your own surface colours on the Colours tab override the palette."
-msgstr ""
+msgstr "색상 탭에서 직접 지정한 표면 색상이 팔레트보다 우선 적용됩니다."
 
 #: modules/luci-mod-system/htdocs/luci-static/resources/view/system/system.js:215
 msgid "ZRam Compression Algorithm"
@@ -15961,7 +16013,7 @@ msgstr "전이중"
 
 #: modules/luci-mod-status/htdocs/luci-static/resources/view/status/routesj.js:169
 msgid "goto"
-msgstr ""
+msgstr "이동"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/tools/network.js:88
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/switch.js:84
@@ -16219,6 +16271,8 @@ msgid ""
 "reduces overhead by collecting and aggregating originator messages in a "
 "single packet rather than many small ones"
 msgstr ""
+"작은 패킷 여러 개 대신 단일 패킷에 발신자 메시지를 모아 병합함으로써 "
+"오버헤드를 줄입니다"
 
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:932
 #: modules/luci-mod-network/htdocs/luci-static/resources/view/network/interfaces.js:1149
