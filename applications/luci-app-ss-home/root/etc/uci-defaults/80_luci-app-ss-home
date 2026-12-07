@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# Seed a random SS-2022 key on first install.
+[ -n "$(uci -q get ss-home.config.password)" ] || {
+	key="$(head -c 16 /dev/urandom | base64)"
+	uci -q set ss-home.config.password="$key"
+	uci -q commit ss-home
+}
+
+# Earlier hand-made installs wrote a static firewall rule; the rule now
+# comes from procd service data instead.
+[ "$(uci -q get firewall.ss_home.name)" = "Allow-SS-Home" ] && {
+	uci -q delete firewall.ss_home
+	uci -q commit firewall
+	/etc/init.d/firewall reload >/dev/null 2>&1
+	/etc/init.d/ss-home restart >/dev/null 2>&1
+}
+
+exit 0

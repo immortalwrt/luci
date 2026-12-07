@@ -1,0 +1,74 @@
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Kevin Tan <stkevintan@zju.edu.cn>
+
+START=99
+STOP=10
+USE_PROCD=1
+
+PROG="/usr/bin/ssserver"
+CONF_DIR="/var/etc"
+CONF_FILE="$CONF_DIR/ss-home.json"
+
+start_service() {
+	local enabled port method password mode
+
+	config_load ss-home
+	config_get_bool enabled config enabled 0
+	config_get port config port 38443
+	config_get method config method "2022-blake3-aes-128-gcm"
+	config_get password config password ""
+	config_get mode config mode "tcp_and_udp"
+
+	[ "$enabled" -eq 1 ] || return 0
+	[ -n "$password" ] || {
+		logger -t ss-home "password is empty, refusing to start"
+		return 1
+	}
+
+	mkdir -p "$CONF_DIR"
+	json_init
+	json_add_string server "::"
+	json_add_int server_port "$port"
+	json_add_string password "$password"
+	json_add_string method "$method"
+	json_add_string mode "$mode"
+	json_add_boolean ipv6_first 0
+	json_add_boolean no_delay 1
+	(umask 077; json_dump > "$CONF_FILE")
+
+	procd_open_instance ss-home
+	procd_set_param command "$PROG" -c "$CONF_FILE"
+	procd_set_param file "$CONF_FILE"
+	procd_set_param respawn
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+
+	# Open the port on WAN while the instance exists; fw4 drops the
+	# rule again as soon as the service stops.
+	procd_open_data
+	json_add_array firewall
+		json_add_object ""
+		json_add_string type rule
+		json_add_string name "Allow-SS-Home"
+		json_add_string src "wan"
+		json_add_array proto
+			json_add_string "" tcp
+			[ "$mode" = "tcp_only" ] || json_add_string "" udp
+		json_close_array
+		json_add_string dest_port "$port"
+		json_add_string target ACCEPT
+		json_close_object
+	json_close_array
+	procd_close_data
+
+	procd_close_instance
+}
+
+stop_service() {
+	rm -f "$CONF_FILE"
+}
+
+service_triggers() {
+	procd_add_reload_trigger "ss-home"
+}

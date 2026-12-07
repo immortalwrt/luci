@@ -1,0 +1,14 @@
+{
+	"luci-app-ss-home": {
+		"description": "Grant UCI and service access for luci-app-ss-home",
+		"read": {
+			"ubus": {
+				"service": [ "list" ]
+			},
+			"uci": [ "ss-home", "network" ]
+		},
+		"write": {
+			"uci": [ "ss-home" ]
+		}
+	}
+}

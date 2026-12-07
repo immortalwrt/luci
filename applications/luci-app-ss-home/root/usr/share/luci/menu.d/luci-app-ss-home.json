@@ -1,0 +1,14 @@
+{
+	"admin/services/ss-home": {
+		"title": "SS Home",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "ss-home"
+		},
+		"depends": {
+			"acl": [ "luci-app-ss-home" ],
+			"uci": { "ss-home": true }
+		}
+	}
+}
