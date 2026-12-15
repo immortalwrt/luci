@@ -90,6 +90,19 @@ const callNetworkInterfaceDump = rpc.declare({
 	expect: { 'interface': [] }
 });
 
+const callNetworkRrdnsLookup = rpc.declare({
+	object: 'network.rrdns',
+	method: 'lookup',
+	params: [ 'addrs', 'timeout', 'limit' ],
+	expect: { '': {} }
+});
+
+const callUfpFingerprints = rpc.declare({
+	object: 'fingerprint',
+	method: 'fingerprint',
+	expect: { '': {} }
+});
+
 const callNetworkProtoHandlers = rpc.declare({
 	object: 'network',
 	method: 'get_proto_handlers',
@@ -328,26 +341,7 @@ function prefixToMask(bits, v6) {
 }
 
 function maskToPrefix(mask, v6) {
-	const m = v6 ? validation.parseIPv6(mask) : validation.parseIPv4(mask);
-
-	if (!m)
-		return null;
-
-	let bits = 0;
-
-	for (let i = 0, z = false; i < m.length; i++) {
-		z = z || !m[i];
-
-		while (!z && (m[i] & (v6 ? 0x8000 : 0x80))) {
-			m[i] = (m[i] << 1) & (v6 ? 0xffff : 0xff);
-			bits++;
-		}
-
-		if (m[i])
-			return null;
-	}
-
-	return bits;
+	return validation.maskToPrefix(mask, v6);
 }
 
 function initNetworkState(refresh) {
@@ -1803,6 +1797,100 @@ Network = baseclass.extend(/** @lends LuCI.network.prototype */ {
 		return initNetworkState().then(function() {
 			return new Hosts(_state.hosts);
 		});
+	},
+
+	/**
+	 * Fetches the current host hints, without loading the network state.
+	 *
+	 * Unlike {@link LuCI.network#getHostHints getHostHints()}, this
+	 * queries the hints anew on every call and returns them as received.
+	 *
+	 * @returns {Promise<Object<string, Object>>}
+	 * Returns an object with the hints of each known host by MAC address,
+	 * each with the properties `name`, `ipaddrs` and `ip6addrs` when known.
+	 */
+	fetchHostHints() {
+		return callLuciHostHints();
+	},
+
+	/**
+	 * Fetches the current network devices, without loading the network
+	 * state.
+	 *
+	 * Unlike {@link LuCI.network#getDevices getDevices()}, this queries
+	 * the devices anew on every call and returns them as received.
+	 *
+	 * @returns {Promise<Object<string, Object>>}
+	 * Returns an object with the properties of each network device by
+	 * name, such as `ipaddrs`, `ip6addrs`, `flags` and `stats`.
+	 */
+	fetchNetworkDevices() {
+		return callLuciNetworkDevices();
+	},
+
+	/**
+	 * Fetches the current status of all logical interfaces, without
+	 * loading the network state.
+	 *
+	 * @returns {Promise<Array<Object>>}
+	 * Returns the status objects of netifd's `network.interface` `dump`
+	 * call, with properties such as `interface`, `up`, `l3_device` and
+	 * `ipv4-address`.
+	 */
+	fetchInterfaceDump() {
+		return callNetworkInterfaceDump();
+	},
+
+	/**
+	 * Looks up the host names of IP addresses with reverse DNS.
+	 *
+	 * @param {string[]} addrs
+	 * The IPv4 and IPv6 addresses to look up.
+	 *
+	 * @param {number} timeout
+	 * The time in milliseconds to wait for the answers.
+	 *
+	 * @param {number} limit
+	 * The maximum number of addresses to look up.
+	 *
+	 * @returns {Promise<Object<string, string>>}
+	 * Returns an object with the host name of each resolved address.
+	 */
+	reverseLookup(addrs, timeout, limit) {
+		return callNetworkRrdnsLookup(addrs, timeout, limit);
+	},
+
+	/**
+	 * Fetches the device fingerprints of ufpd, if it is installed.
+	 *
+	 * @returns {Promise<null|Object<string, Object>>}
+	 * Returns an object with the fingerprint of each known host by
+	 * lowercase MAC address, with properties such as `vendor` and
+	 * `device`, or `null` if ufpd is not installed.
+	 */
+	fetchFingerprints() {
+		return L.hasSystemFeature('ufpd') ? callUfpFingerprints() : Promise.resolve(null);
+	},
+
+	/**
+	 * Formats a MAC address in uppercase, followed by its vendor if known.
+	 *
+	 * @param {string} mac
+	 * The MAC address to format.
+	 *
+	 * @param {null|Object<string, Object>} [fingerprints]
+	 * The fingerprints returned by
+	 * {@link LuCI.network#fetchFingerprints fetchFingerprints()}.
+	 *
+	 * @returns {string}
+	 * Returns the MAC address, as `MAC (vendor)` if the fingerprints
+	 * know the vendor.
+	 */
+	formatMACAddr(mac, fingerprints) {
+		const addr = String(mac ?? '').toUpperCase();
+		const vendor = fingerprints?.[addr.toLowerCase()]?.vendor;
+
+		return vendor ? '%s (%s)'.format(addr, vendor) : addr;
 	}
 });
 
@@ -2005,6 +2093,41 @@ Hosts = baseclass.extend(/** @lends LuCI.network.Hosts.prototype */ {
 		return rv.sort(function(a, b) {
 			return L.naturalCompare(a[0], b[0]);
 		});
+	},
+
+	/**
+	 * Return an array of (IP address, name hint) tuples sorted by
+	 * address. The name hint is the hostname of the host, or else its
+	 * MAC address.
+	 *
+	 * @param {string} [family]
+	 * Either `ipv4` or `ipv6` to return only the addresses of that
+	 * family; if omitted, the IPv4 addresses come first, then the IPv6
+	 * addresses.
+	 *
+	 * @returns {Array<Array<string>>}
+	 * Returns an array of arrays containing a name hint for each found
+	 * IP address, with the address being the first element and the name
+	 * hint being the second element.
+	 */
+	getIPHints(family) {
+		const rv = [];
+
+		for (const [ fam, key, oldkey ] of [ [ 'ipv4', 'ipaddrs', 'ipv4' ], [ 'ipv6', 'ip6addrs', 'ipv6' ] ]) {
+			const hints = {};
+
+			if (family && family != fam)
+				continue;
+
+			for (let mac in this.hosts)
+				for (const addr of L.toArray(this.hosts[mac][key] || this.hosts[mac][oldkey]))
+					hints[addr] = this.hosts[mac].name || mac;
+
+			for (const addr of L.sortedKeys(hints, null, 'addr'))
+				rv.push([addr, hints[addr]]);
+		}
+
+		return rv;
 	}
 });
 
@@ -3376,7 +3499,7 @@ Device = baseclass.extend(/** @lends LuCI.network.Device.prototype */ {
 		if (this.dev.parent)
 			return Network.prototype.instantiateDevice(this.dev.parent);
 
-		if ((this.config.type == '8021q' || this.config.type == '802ad') && typeof(this.config.ifname) == 'string')
+		if ((this.config.type == '8021q' || this.config.type == '8021ad') && typeof(this.config.ifname) == 'string')
 			return Network.prototype.instantiateDevice(this.config.ifname);
 
 		return null;
@@ -4263,6 +4386,46 @@ WifiNetwork = baseclass.extend(/** @lends LuCI.network.WifiNetwork.prototype */ 
 		return Promise.all(tasks).then(function(values) {
 			return Array.prototype.concat.apply([], values);
 		});
+	},
+
+	/**
+	 * Fetch associated peers and add negotiated security when available.
+	 *
+	 * @returns {Promise<Array<LuCI.network.WifiPeerEntry>>}
+	 * Returns the associated peers, with a `security` object containing
+	 * `akm` and `pairwise_cipher` for matching AP clients, and `auth_alg`
+	 * where hostapd reports how the client authenticated.
+	 */
+	async getAssocListWithSecurity() {
+		const stations = await this.getAssocList();
+		const ifname = this.getIfname();
+
+		if (!stations.length || !ifname || this.getMode() !== 'ap')
+			return stations;
+
+		const clients = await L.resolveDefault(rpc.declare({
+			object: 'hostapd.%s'.format(ifname),
+			method: 'get_clients',
+			expect: { clients: {} }
+		})(), {});
+		const securityByMac = new Map();
+
+		for (const [mac, client] of Object.entries(clients)) {
+			if (!client.security)
+				continue;
+
+			securityByMac.set(mac.toLowerCase(), client.security);
+			for (const link of client.links ?? [])
+				securityByMac.set(link.address.toLowerCase(), client.security);
+		}
+
+		for (const station of stations) {
+			const info = securityByMac.get(station.mac.toLowerCase());
+			if (info)
+				station.security = info;
+		}
+
+		return stations;
 	},
 
 	/**

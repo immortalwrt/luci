@@ -10,6 +10,7 @@
 'require network';
 'require firewall';
 'require tools.widgets as widgets';
+'require tools.dhcp as dhcptools';
 'require tools.network as nettools';
 
 const callNetworkDeviceStatus = rpc.declare({
@@ -311,6 +312,8 @@ function has_peerdns(proto) {
 	switch (proto) {
 	case 'dhcp':
 	case 'dhcpv6':
+	case '3g':
+	case 'ncm':
 	case 'qmi':
 	case 'ppp':
 	case 'pppoe':
@@ -750,7 +753,7 @@ return view.extend({
 						proto_switch.depends('proto', p.getProtocol());
 				}
 
-				if (L.hasSystemFeature('dnsmasq') || L.hasSystemFeature('odhcpd')) {
+				if (dhcptools.hasDHCPServer()) {
 					o = s.taboption('dhcp', form.SectionValue, '_dhcp', form.TypedSection, 'dhcp');
 
 					ss = o.subsection;
@@ -797,7 +800,15 @@ return view.extend({
 						]);
 					};
 
-					if (L.hasSystemFeature('dnsmasq')) {
+					if (dhcptools.dnsmasqServesDHCP()) {
+						so = ss.taboption('general', form.Value, 'instance', _('Instance'),
+							_('Dnsmasq instance to which this DHCP server is bound. If unspecified, the section is valid for all dnsmasq instances.'));
+						so.value('', _('All instances'));
+						for (const instance of uci.sections('dhcp', 'dnsmasq')) {
+							const [name, display_str] = dhcptools.generateDnsmasqInstanceEntry(instance);
+							so.value(name, display_str);
+						}
+
 						ss.taboption('general', form.Flag, 'ignore', _('Ignore interface'),
 							     _('Disable <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> for this interface (dnsmasq only).'));
 					}
@@ -821,12 +832,12 @@ return view.extend({
 							return _("Invalid DHCP lease time format. Use integer values optionally followed by s, m, h, d, or w.");
 						}
 
-						if (L.hasSystemFeature('dnsmasq')) {
+						if (dhcptools.dnsmasqServesDHCPv4()) {
 							ss.taboption('general', form.Flag, 'force', _('Force'),
 								_('Force DHCP on this network even if another server is detected (dnsmasq only).'));
 						}
 
-						if (L.hasSystemFeature('dnsmasq')) {
+						if (dhcptools.dnsmasqServesDHCP()) {
 							ss.taboption('general', form.DynamicList, 'dhcp_option', _('DHCP-Options'),
 								_('Define additional DHCP options,  for example "<code>6,192.168.2.1,192.168.2.2</code>" which advertises different DNS servers to clients (dnsmasq only).'));
 
@@ -834,7 +845,7 @@ return view.extend({
 								_('As DHCP-Options; send unsolicited (dnsmasq only).'));
 						}
 
-						if (L.hasSystemFeature('odhcpd', 'dhcpv4') || L.hasSystemFeature('dnsmasq')) {
+						if (dhcptools.hasDHCPv4Server()) {
 							so = ss.taboption('ipv4', form.RichListValue, 'dhcpv4', _('DHCPv4 Service'),
 									  _('Enable or disable DHCPv4 services on this interface.'));
 							so.optional = true;
@@ -844,7 +855,7 @@ return view.extend({
 								 _('Provide DHCPv4 services on this interface.'));
 						}
 
-						if (L.hasSystemFeature('odhcpd', 'dhcpv4')) {
+						if (dhcptools.odhcpdServesDHCPv4()) {
 							so = ss.taboption('ipv4', form.Value, 'ipv6_only_preferred', _('IPv6-Only Preferred'),
 								_('Specifies how often (in seconds) clients should check whether IPv6-only mode is still preferred (see %s, odhcpd only).')
 								.format('<a href="%s" target="_blank">RFC8925</a>').format('https://www.rfc-editor.org/rfc/rfc8925'));
@@ -863,7 +874,7 @@ return view.extend({
 						so.datatype = 'uinteger';
 						so.placeholder = _('automatic');
 
-						if (L.hasSystemFeature('dnsmasq')) {
+						if (dhcptools.dnsmasqServesDHCPv4()) {
 							so = ss.taboption('ipv4', form.Value, 'netmask', _('<abbr title="Internet Protocol Version 4">IPv4</abbr>-Netmask'),
 								_('Override the netmask sent to clients. Normally it is calculated from the subnet that is served (dnsmasq only).'));
 							so.optional = true;
@@ -1312,7 +1323,8 @@ return view.extend({
 				}
 
 				o = nettools.replaceOption(s, 'advanced', form.DynamicList, 'dns', _('Use custom DNS servers'));
-				if (has_peerdns(protoval))
+				// 3G and NCM already allow custom DNS alongside peer DNS.
+				if (has_peerdns(protoval) && protoval !== '3g' && protoval !== 'ncm')
 					o.depends('peerdns', '0');
 				o.datatype = 'ipaddr';
 

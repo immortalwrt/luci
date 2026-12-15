@@ -1,7 +1,7 @@
 'use strict';
 'require view';
 'require ui';
-'require rpc';
+'require network';
 'require uci';
 'require form';
 'require firewall as fwmodel';
@@ -140,22 +140,10 @@ function validate_opt_family(m, section_id, opt) {
 }
 
 return view.extend({
-	callHostHints: rpc.declare({
-		object: 'luci-rpc',
-		method: 'getHostHints',
-		expect: { '': {} }
-	}),
-
-	callNetworkDevices: rpc.declare({
-		object: 'luci-rpc',
-		method: 'getNetworkDevices',
-		expect: { '': {} }
-	}),
-
 	load() {
 		return Promise.all([
-			this.callHostHints(),
-			this.callNetworkDevices(),
+			network.getHostHints(),
+			network.fetchNetworkDevices(),
 			uci.load('firewall')
 		]);
 	},
@@ -290,6 +278,7 @@ return view.extend({
 		o = s.taboption('general', form.ListValue, 'target', _('Action'));
 		o.modalonly = true;
 		o.default = 'SNAT';
+		o.rmempty = false;
 		o.value('SNAT', _('SNAT - Rewrite to specific source IP or port'));
 		o.value('MASQUERADE', _('MASQUERADE - Automatically rewrite to outbound interface IP'));
 		o.value('ACCEPT', _('ACCEPT - Disable address rewriting'));

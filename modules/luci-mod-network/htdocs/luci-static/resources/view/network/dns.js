@@ -2,19 +2,12 @@
 'require view';
 'require dom';
 'require poll';
-'require rpc';
 'require uci';
 'require form';
 'require network';
 'require validation';
 'require tools.widgets as widgets';
 'require tools.dnsrecordhandlers as drh';
-
-const callHostHints = rpc.declare({
-	object: 'luci-rpc',
-	method: 'getHostHints',
-	expect: { '': {} }
-});
 
 function validateHostname(sid, s) {
 	if (!s) return true;
@@ -25,7 +18,7 @@ function validateHostname(sid, s) {
 	const labels = s.replace(/^\*?\.?|\.$/g, '').split(/\./);
 
 	for (const label of labels) {
-		if (!label.match(/^[a-z0-9_](?:[a-z0-9-]{0,61}[a-z0-9])?$/i))
+		if (!label.match(/^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/i))
 			return _('Expecting: %s').format(_('valid hostname'));
 	}
 
@@ -92,7 +85,7 @@ function validateServerSpec(sid, s) {
 return view.extend({
 	load() {
 		return Promise.all([
-			callHostHints(),
+			network.getHostHints(),
 			uci.load('firewall')
 		]);
 	},
@@ -442,16 +435,8 @@ return view.extend({
 		so.rmempty = false;
 		so.datatype = 'ipaddr("nomask")';
 
-		const ipaddrs = {};
-
-		Object.keys(hosts).forEach(function(mac) {
-			for (const addr of L.toArray(hosts[mac].ipaddrs || hosts[mac].ipv4))
-				ipaddrs[addr] = hosts[mac].name || mac;
-		});
-
-		L.sortedKeys(ipaddrs, null, 'addr').forEach(function(ipv4) {
-			so.value(ipv4, '%s (%s)'.format(ipv4, ipaddrs[ipv4]));
-		});
+		for (const [ipv4, hint] of hosts.getIPHints('ipv4'))
+			so.value(ipv4, '%s (%s)'.format(ipv4, hint));
 
 		o = dnss.taboption('dnsrr', form.SectionValue, '__dnsrr__', form.GridSection, 'dnsrr', null, 
 			_('Set an arbitrary resource record (RR) type.') + '<br/>' + 
@@ -523,7 +508,6 @@ return view.extend({
 			let target = this.section.formvalue(section_id, '_svc_target') || '.';
 			let params = value.trim().split('\n').map(l => l.trim()).filter(Boolean);
 
-			// eslint-disable-next-line no-undef
 			const hex = drh.buildSvcbHex(priority, target, params);	
 			uci.set('dhcp', section_id, 'hexdata', hex);
 		};
@@ -533,7 +517,6 @@ return view.extend({
 			if (rrnum !== '65') return null;
 
 			let hexdata = uci.get('dhcp', section_id, 'hexdata');
-			// eslint-disable-next-line no-undef
 			return drh.parseSvcbHex(hexdata);
 		};
 
