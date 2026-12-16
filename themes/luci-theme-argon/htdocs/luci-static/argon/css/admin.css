@@ -69,12 +69,12 @@
   cursor: default;
 }
 .main-left .nav > li > :is(a, button):first-child.active {
-  color: var(--accent-text);
-  background: var(--primary);
+  color: var(--menu-highlight-text);
+  background: var(--accent-fill);
 }
 .main-left .nav > li > :is(a, button):first-child.active::after {
   transform: rotate(0deg);
-  color: var(--accent-text);
+  color: var(--menu-highlight-text);
 }
 @media (hover: hover) {
   .main-left .nav > li > :is(a, button):first-child {
@@ -82,8 +82,8 @@
   }
   .main-left .nav > li > :is(a, button):first-child:hover {
     cursor: pointer;
-    color: var(--accent-text);
-    background: var(--primary);
+    color: var(--menu-highlight-text);
+    background: var(--accent-fill);
   }
 }
 .main-left .nav > li > :is(a, button):first-child .menu-icon {
@@ -113,14 +113,14 @@
   color: var(--menu-icon-muted);
 }
 .main-left .nav > li > :is(a, button):first-child.active .menu-icon {
-  color: var(--accent-text);
+  color: var(--menu-highlight-text);
 }
 @media (hover: hover) {
   .main-left .nav > li > :is(a, button):first-child .menu-icon {
     transition: color 0.15s ease;
   }
   .main-left .nav > li > :is(a, button):first-child:hover .menu-icon {
-    color: var(--accent-text);
+    color: var(--menu-highlight-text);
   }
 }
 .main-left .nav li {
@@ -778,6 +778,9 @@ span.spinning {
   min-width: 0;
   gap: var(--section-gap);
   container-type: inline-size;
+}
+form > .cbi-map + .cbi-page-actions {
+  margin-block-start: var(--section-gap);
 }
 .cbi-map-descr {
   font-size: small;
@@ -1908,9 +1911,9 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
   padding: 0.5rem 0 !important;
   font-weight: normal;
   font-size: 1.2rem;
-  color: var(--accent-text);
-  background-color: var(--primary);
-  border: 1px solid var(--primary);
+  color: var(--primary-button-text);
+  background-color: var(--primary-button-bg);
+  border: 1px solid var(--primary-button-bg);
 }
 .cbi-dynlist > .add-item:not([ondrop]) > input {
   overflow: hidden;
@@ -1972,12 +1975,6 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
 }
 .cbi-button-apply > ul.preview {
   display: none;
-}
-.cbi-button-apply > ul.preview li {
-  color: var(--accent-text);
-}
-.cbi-button-apply > ul:first-child li {
-  color: var(--accent-text);
 }
 .cbi-dropdown > .open {
   display: flex;
@@ -2099,9 +2096,6 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
 }
 .cbi-dropdown[open] > ul.dropdown > li .hide-close {
   display: initial;
-}
-.cbi-dropdown.cbi-button-positive > ul:not(.dropdown) > li[display="0"] {
-  color: var(--accent-text);
 }
 .cbi-dropdown[disabled] {
   pointer-events: none;
@@ -2806,10 +2800,10 @@ code {
   color: var(--iface-head-text);
 }
 .ifacebox-head.active {
-  background: var(--primary);
+  background: var(--accent-fill);
 }
 .ifacebox-head.active * {
-  color: var(--accent-text);
+  color: var(--text-on-accent);
 }
 .ifacebox-body {
   background-color: var(--iface-body-bg);
@@ -4865,9 +4859,6 @@ pre.command-output {
 [data-page="admin-network-diagnostics"] .diag-action .cbi-dropdown:not([multiple]) > .more {
   display: none;
 }
-[data-page="admin-network-diagnostics"] .cbi-dropdown .open {
-  color: var(--accent-text);
-}
 [data-page="admin-network-firewall-custom"] #view p,
 [data-page="admin-status-routes"] #view p {
   padding: 0 1.25rem;
@@ -5100,6 +5091,13 @@ pre.command-output {
 [data-page="admin-status-overview"] #view > div:first-child {
   gap: 0 !important;
 }
+@media screen and (max-width: 1152px) {
+  [data-page="admin-status"] .td:has(> .nss-pills),
+  [data-page="admin-status-overview"] .td:has(> .nss-pills) {
+    container: nss-readings / inline-size;
+    min-inline-size: min(100%, 12em);
+  }
+}
 [data-page="admin-status"] #view div:is(:has(> .ifacebox > .ifacebox-body > img[src*=\"/icons/port_\"]), .argon-port-grid),
 [data-page="admin-status-overview"] #view div:is(:has(> .ifacebox > .ifacebox-body > img[src*=\"/icons/port_\"]), .argon-port-grid) {
   display: grid !important;
@@ -5195,6 +5193,13 @@ pre.command-output {
   font-variant-numeric: tabular-nums;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+@container nss-readings (max-width: 24em) {
+  .nss-pills:has(> span + span) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto) max-content;
+    max-inline-size: 100%;
+  }
 }
 [data-page="admin-status-realtime"] .cbi-section > div:has(> svg),
 [data-page="admin-status-realtime-load"] .cbi-section > div:has(> svg),
@@ -5864,8 +5869,8 @@ pre.command-output {
 }
 [data-page^="admin-services-openclash"] {
   --oc-accent: var(--primary);
-  --oc-accent-hover: var(--primary);
-  --oc-accent-strong: var(--primary);
+  --oc-accent-hover: var(--accent-fill);
+  --oc-accent-strong: var(--accent-fill);
   --oc-accent-a5: transparent;
   --oc-accent-a10: transparent;
   --oc-accent-a20: transparent;
@@ -5889,8 +5894,8 @@ pre.command-output {
 }
 @supports (color: color-mix(in srgb, red, blue)) {
   [data-page^="admin-services-openclash"] {
-    --oc-accent-hover: color-mix(in srgb, var(--oc-accent) 88%, black);
-    --oc-accent-strong: color-mix(in srgb, var(--oc-accent) 78%, black);
+    --oc-accent-hover: color-mix(in srgb, var(--accent-fill) 88%, black);
+    --oc-accent-strong: color-mix(in srgb, var(--accent-fill) 78%, black);
     --oc-accent-a5: color-mix(in srgb, var(--oc-accent) 5%, transparent);
     --oc-accent-a10: color-mix(in srgb, var(--oc-accent) 10%, transparent);
     --oc-accent-a20: color-mix(in srgb, var(--oc-accent) 20%, transparent);
@@ -5920,7 +5925,7 @@ pre.command-output {
   --primary-bright: var(--oc-accent) !important;
   --btn-primary-hover: var(--oc-accent-hover) !important;
   --announcement-end: var(--oc-accent-strong) !important;
-  --card-btn-bg: var(--oc-accent) !important;
+  --card-btn-bg: var(--accent-fill) !important;
   --card-accent: var(--oc-accent) !important;
   --primary-a5: var(--oc-accent-a5) !important;
   --primary-a10: var(--oc-accent-a10) !important;
@@ -5974,9 +5979,9 @@ pre.command-output {
 [data-page^="admin-services-openclash"] input.cbi-input-reload,
 [data-page^="admin-services-openclash"] input.cbi-input-save,
 [data-page^="admin-services-openclash"] .btn.primary {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--primary-button-text) !important;
+  border-color: var(--primary-button-bg) !important;
+  background: var(--primary-button-bg) !important;
 }
 [data-page^="admin-services-openclash"] .cbi-button.cbi-button-remove,
 [data-page^="admin-services-openclash"] .cbi-button.cbi-button-negative,
@@ -6069,9 +6074,9 @@ pre.command-output {
 [data-page^="admin-services-openclash"] .oc .radio-button input[type="radio"]:checked + label,
 [data-page^="admin-services-openclash"] .oc #tab-header > ul.cbi-tabmenu > li.cbi-tab,
 [data-page^="admin-services-openclash"] .oc #tab-header > ul.oc-tabmenu > li.oc-tab {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--text-on-accent) !important;
+  border-color: var(--accent-fill) !important;
+  background: var(--accent-fill) !important;
 }
 [data-page^="admin-services-openclash"] .oc .radio-button input[type="radio"]:checked + label {
   box-shadow: 0 1px 2px var(--oc-accent-a10) !important;
@@ -6107,7 +6112,7 @@ pre.command-output {
 }
 [data-page^="admin-services-openclash"] .oc .announcement-banner,
 [data-page^="admin-services-openclash"] .oc .oix-announcement {
-  background: linear-gradient(275deg, var(--oc-accent), var(--oc-accent-strong)) !important;
+  background: linear-gradient(275deg, var(--accent-fill), var(--oc-accent-strong)) !important;
 }
 [data-page^="admin-services-openclash"] .oc .announcement-banner::before,
 [data-page^="admin-services-openclash"] .oc .oix-announcement::before {
@@ -6266,12 +6271,12 @@ pre.command-output {
   background: var(--oc-surface) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li.cbi-tab {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--text-on-accent) !important;
+  border-color: var(--accent-fill) !important;
+  background: var(--accent-fill) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li.cbi-tab > a {
-  color: var(--accent-text) !important;
+  color: var(--text-on-accent) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li:not(.cbi-tab):hover,
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li:not(.cbi-tab):focus {
@@ -6863,6 +6868,27 @@ pre.command-output {
   contain: none !important;
   clip-path: none !important;
 }
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-node:not(.cbi-section-node-tabbed):where(:has(> .cbi-value, > [id] > .cbi-value)) {
+  padding-block: var(--field-gap);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-descr:not(:empty) ~ .cbi-section-node:not(.cbi-section-node-tabbed) {
+  padding-block-start: 0;
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-value {
+  padding-block: var(--field-gap);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-value ~ .cbi-value,
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-descr:not(:empty) ~ .cbi-value {
+  padding-block-start: 0;
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-create {
+  padding: var(--field-gap) var(--section-inset);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section-node > [id^="cbi-Version-"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap);
+}
 /* openvpn bug fix */
 .OpenVPN a {
   line-height: initial !important;
@@ -6911,9 +6937,9 @@ pre.command-output {
   flex: 0 0 auto;
 }
 [data-page^="admin-vpn-easytier"] #maincontent .et-refresh-btn {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--accent-text);
+  background: var(--primary-button-bg);
+  border-color: var(--primary-button-bg);
+  color: var(--primary-button-text);
 }
 [data-page^="admin-vpn-easytier"] #maincontent .et-error {
   color: var(--danger);
@@ -6963,8 +6989,8 @@ pre.command-output {
   box-shadow: var(--section-shadow);
 }
 .node-services-vssr .cbi-section-table-row.fast {
-  color: var(--accent-text);
-  background: var(--primary) !important;
+  color: var(--text-on-accent);
+  background: var(--accent-fill) !important;
 }
 .node-services-vssr .incon:nth-child(2) {
   border-right: 1px solid var(--separator-color);
@@ -7429,6 +7455,9 @@ pre.command-output {
     width: 0;
     overflow-x: hidden;
   }
+  .main-left:not(.active, :focus-within) {
+    visibility: hidden;
+  }
   .main-left.active {
     width: var(--sidebar-width);
   }
@@ -7502,10 +7531,11 @@ pre.command-output {
 }
 @media screen and (max-width: 768px) and (prefers-reduced-motion: no-preference) {
   .main-left {
-    transition: width 0.2s cubic-bezier(0.2, 0, 0, 1);
+    transition: width 0.2s cubic-bezier(0.2, 0, 0, 1), visibility 0s 0.2s;
   }
   .main-left.active {
-    transition-duration: 0.3s;
+    transition-duration: 0.3s, 0s;
+    transition-delay: 0s;
   }
 }
 @media screen and (max-width: 600px) {
