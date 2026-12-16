@@ -20,7 +20,7 @@
 {%
 	import { access, lsdir, lstat, readfile, stat } from 'fs';
 	import { cursor } from 'uci';
-	import { dark_palette, appearance_modes, on_primary } from 'luci.argon-palette';
+	import { accent_fill, dark_palette, appearance_modes } from 'luci.argon-palette';
 
 	let cfg = cursor();
 	http.prepare_content('text/html; charset=UTF-8');
@@ -34,8 +34,9 @@
 		return type(value) == 'string' && match(value, /^(0|[1-9][0-9]*)(\.[0-9]+)?$/) && +value <= maximum ? value : fallback;
 	}
 
+	const default_primary = '#5e72e4';
 	let mode = 'normal';
-	let primary = '#5e72e4';
+	let primary = default_primary;
 	let dark_primary = '#483d8b';
 	let blur_radius = '10';
 	let blur_radius_dark = '10';
@@ -97,9 +98,9 @@
 	<style title="text/css">
 		:root {
 			--light-primary: {{ primary }};
-			--light-on-primary: {{ on_primary(primary) }};
+			--light-accent-fill: {{ accent_fill(primary) }};
 			--dark-primary: {{ dark_primary }};
-			--dark-on-primary: {{ palette.on_primary }};
+			--dark-accent-fill: {{ palette.accent_fill }};
 			--dark-link-color: {{ palette.link }};
 			--dark-focus-ring: {{ palette.focus }};
 			--dark-control-focus: {{ palette.control_focus }};
@@ -109,7 +110,6 @@
 			--dark-selected-hover-bg: {{ palette.hover }};
 			--dark-accent-ring: {{ palette.ring }};
 			--dark-accent-shadow: {{ palette.shadow }};
-			--dark-checkmark-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23{{ substr(palette.on_primary, 1) }}' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");
 			--blur-radius-light:{{ blur_radius }}px;
 			--blur-opacity-light:{{ blur_opacity }};
 			--blur-radius-dark:{{ blur_radius_dark }}px;
