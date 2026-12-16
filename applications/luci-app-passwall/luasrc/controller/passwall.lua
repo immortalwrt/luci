@@ -108,6 +108,7 @@ function index()
 	--[[Components update]]
 	entry({"admin", "services", appname, "check_" .. appname}, call("app_check")).leaf = true
 	entry({"admin", "services", appname, "update_" .. appname}, call("app_update")).leaf = true
+	entry({"admin", "services", appname, "version_" .. appname}, call("app_version")).leaf = true
 	local coms = require "luci.passwall.com"
 	local com
 	for _, com in ipairs(coms.order) do
@@ -257,11 +258,10 @@ function get_redir_log()
 
 	local name = "global"
 	if id and id ~= "default" then
-		local global_node = uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(id, "node") or "nil"
 		local use_global_config = uci_get(id, "use_global_config") == "1"
 		local global_enabled = uci_get("@global[0]", "enabled") == "1"
-		if (use_global_config or acl_node == global_node) and global_enabled then
+		if (use_global_config or acl_node == "default") and global_enabled then
 			path = api.TMP_PATH .. "/acl/default"
 			if uci_get("@global[0]", "log_node") ~= "1" then
 				alert("The access control node is the same as the global node. Please enable global logging.")
@@ -297,10 +297,9 @@ function get_chinadns_log()
 	local flag = http.formvalue("flag")
 	local path = api.TMP_PATH .. "/acl/" .. flag .. "/chinadns_ng.log"
 	if flag ~= "default" then
-		local global_node = uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(flag, "node") or "nil"
 		local use_global_config = uci_get(flag, "use_global_config") == "1"
-		if (use_global_config or acl_node == global_node) and uci_get("@global[0]", "enabled") == "1" then
+		if (use_global_config or acl_node == "default") and uci_get("@global[0]", "enabled") == "1" then
 			path = api.TMP_PATH .. "/acl/default/chinadns_ng.log"
 			if uci_get("@global[0]", "log_chinadns_ng") ~= "1" then
 				http.prepare_content("text/html; charset=utf-8")
@@ -338,6 +337,50 @@ function clear_log()
 	luci.sys.call("echo '' > /tmp/log/passwall.log")
 end
 
+local function read_resource_sample()
+	local processes = fs.dir("/proc")
+	if not processes then
+		return
+	end
+
+	local sample = {rss_kib = 0, process_ticks = {}}
+	for pid in processes do
+		if pid:match("^%d+$") then
+			local path = "/proc/" .. pid
+			local cmdline = fs.readfile(path .. "/cmdline")
+			if cmdline and cmdline:find(appname .. "/", 1, true) then
+				local stat = fs.readfile(path .. "/stat") or ""
+				local fields = {}
+				-- comm 字段位于括号中，其中可能包含空格和右括号。
+				for field in (stat:match("^%d+ %(.+%) (.+)") or ""):gmatch("%S+") do
+					fields[#fields + 1] = field
+				end
+				-- 去掉 PID 和 comm 后，utime、stime、starttime 分别是第 12、13、20 项。
+				local utime, stime, starttime = tonumber(fields[12]), tonumber(fields[13]), fields[20]
+				if utime and stime and starttime then
+					sample.process_ticks[pid .. ":" .. starttime] = utime + stime
+					local status = fs.readfile(path .. "/status") or ""
+					sample.rss_kib = sample.rss_kib + (tonumber(status:match("\nVmRSS:[ \t]+(%d+)")) or 0)
+				end
+			end
+		end
+	end
+
+	local stat = fs.readfile("/proc/stat") or ""
+	local cpu = stat:match("^cpu[ \t]+([^\n]+)")
+	if cpu then
+		local total, count = 0, 0
+		for ticks in cpu:gmatch("%d+") do
+			-- guest 计数已包含在 user 和 nice 中，不重复累加。
+			if count == 8 then break end
+			total = total + tonumber(ticks)
+			count = count + 1
+		end
+		sample.cpu_ticks = total
+	end
+	return sample
+end
+
 function index_status()
 	local e = {}
 	local dns_shunt = uci_get("@global[0]", "dns_shunt") or "dnsmasq"
@@ -356,19 +399,9 @@ function index_status()
 	end
 
 	if api.get_cache_var("ENABLED_DEFAULT_ACL") == "1" then
-		local has_tproxy = api.get_cache_var("HAS_TPROXY")
-		if not has_tproxy then
-			local handle = io.popen("lsmod")
-			local mods = handle and handle:read("*a") or ""
-			if handle then handle:close() end
-			has_tproxy = (mods:find("TPROXY") or mods:find("nft_tproxy")) and "1" or "0"
-			api.set_cache_var("HAS_TPROXY", has_tproxy)
-		end
-		e["tcp_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
-		if has_tproxy == "1" then
-			e["udp_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v -E 'grep|naive' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
-		end
+		e["core_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
 	end
+	e.resource_sample = read_resource_sample()
 	http_write_json(e)
 end
 
@@ -443,9 +476,11 @@ function ping_node()
 		if api.is_ipv6(address) then
 			address = api.get_ipv6_only(address)
 		end
-		e.ping = luci.sys.exec(string.format("echo -n $(tcping -q -c 1 -i 1 -t 2 -p %s %s 2>&1 | grep -o 'time=[0-9]*' | awk -F '=' '{print $2}') 2>/dev/null", port, address))
+		local _, result = api.exec_call_as_direct(string.format("tcping -q -c 1 -i 1 -t 2 -p %s %s 2>&1 | grep -o 'time=[0-9]*' | awk -F '=' '{print $2}' 2>/dev/null", util.shellquote(port or ""), util.shellquote(address or "")))
+		e.ping = result
 	else
-		e.ping = luci.sys.exec("echo -n $(ping -c 1 -W 1 %q 2>&1 | grep -o 'time=[0-9]*' | awk -F '=' '{print $2}') 2>/dev/null" % address)
+		local _, result = api.exec_call_as_direct("ping -c 1 -W 1 " .. util.shellquote(address or "") .. " 2>&1 | grep -o 'time=[0-9]*' | awk -F '=' '{print $2}' 2>/dev/null")
+		e.ping = result
 	end
 	http_write_json(e)
 end
@@ -485,14 +520,17 @@ function update_config()
 end
 
 function add_node()
-	local redirect = http.formvalue("redirect")
-
 	local uid = api.gen_random_char()
-	uci:section(c_config, "nodes", uid)
-
 	local group = http.formvalue("group")
+	uci:section(c_config, "nodes", uid)
 	if group and group ~= "default" then
 		uci_set(uid, "group", group)
+	end
+
+	-- 页面添加时只创建节点并保留分组，类型由编辑页保存时写入。
+	if http.formvalue("redirect") == "1" then
+		uci_save()
+		return http.redirect(api.url("node_config", uid))
 	end
 
 	if api.is_finded("ipt2socks") then
@@ -511,13 +549,8 @@ function add_node()
 		uci_set(uid, "type", "Naiveproxy")
 	end
 
-	if redirect == "1" then
-		uci_save()
-		http.redirect(api.url("node_config", uid))
-	else
-		uci_save(true, true)
-		http_write_json({result = uid})
-	end
+	uci_save(true, true)
+	http_write_json({result = uid})
 end
 
 function set_node()
@@ -587,98 +620,110 @@ function clear_all_nodes()
 end
 
 function delete_select_nodes()
-	local ids = http.formvalue("ids")
+	local ids = http.formvalue("ids") or ""
 	local redirect = http.formvalue("redirect")
-	local ids_t = {}
-	string.gsub(ids, '[^' .. "," .. ']+', function(w)
-		ids_t[#ids_t + 1] = w
-		if (uci_get("@global[0]", "node") or "") == w then
-			uci_del('@global[0]', "node")
+	local selected = {}
+	for id in ids:gmatch("[^,]+") do
+		selected[id] = true
+	end
+	if not next(selected) then
+		if redirect == "1" then
+			http.redirect(api.url("node_list"))
 		end
-		uci_foreach("socks", function(t)
-			local changed = false
-			local auto_switch_node_list = uci_get(t[".name"], "autoswitch_backup_node") or {}
-			for i = #auto_switch_node_list, 1, -1 do
-				if w == auto_switch_node_list[i] then
-					table.remove(auto_switch_node_list, i)
-					changed = true
-				end
-			end
-			if changed then
-				uci_set(t[".name"], "autoswitch_backup_node", auto_switch_node_list)
-			end
-			if t["node"] == w then
-				local new_node = api.get_random_normal_node(ids_t)
-				if new_node then
-					uci_set(t[".name"], "node", new_node[".name"])
-				else
-					uci_set(t[".name"], "enabled", "0")
-				end
-			end
-		end)
-		uci_foreach("haproxy_config", function(t)
-			if t["lbss"] == w then
-				uci_del(t[".name"])
-			end
-		end)
-		uci_foreach("acl_rule", function(t)
-			if t["node"] == w then
-				uci_del(t[".name"], "node")
-			end
-		end)
-		uci_foreach("nodes", function(t)
-			if t["preproxy_node"] == w then
-				uci_del(t[".name"], "preproxy_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			if t["to_node"] == w then
-				uci_del(t[".name"], "to_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			local list_name = t["urltest_node"] and "urltest_node" or (t["balancing_node"] and "balancing_node")
-			if list_name then
-				local nodes = uci:get_list(c_config, t[".name"], list_name)
-				if nodes then
-					local changed = false
-					local new_nodes = {}
-					for _, node in ipairs(nodes) do
-						if node ~= w and node ~= socks then
-							table.insert(new_nodes, node)
-						else
-							changed = true
-						end
-					end
-					if changed then
-						uci_set(t[".name"], list_name, new_nodes)
-					end
-				end
-			end
-			if t["fallback_node"] == w then
-				uci_del(t[".name"], "fallback_node")
-			end
-		end)
-		uci_foreach("subscribe_list", function(t)
-			if t["preproxy_node"] == w then
-				uci_del(t[".name"], "preproxy_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			if t["to_node"] == w then
-				uci_del(t[".name"], "to_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-		end)
-		if (uci_get(w, "add_mode") or "0") == "2" then
-			local group = uci_get(w, "group") or ""
-			if group ~= "" then
-				uci_foreach("subscribe_list", function(t)
-					if t["remark"] == group then
-						uci_del(t[".name"], "md5")
-					end
-				end)
+		return
+	end
+
+	local function remove_selected_from_list(t, option)
+		local values = t[option]
+		if not values then return end
+		if type(values) ~= "table" then values = { values } end
+		local remaining = {}
+		for _, id in ipairs(values) do
+			if not selected[id] then
+				remaining[#remaining + 1] = id
 			end
 		end
-		uci_del(w)
+		if #remaining < #values then
+			uci_set(t[".name"], option, remaining)
+		end
+	end
+
+	local function clear_chain_proxy(t)
+		local preproxy_removed = selected[t.preproxy_node]
+		local to_node_removed = selected[t.to_node]
+		if preproxy_removed then
+			uci_del(t[".name"], "preproxy_node")
+		end
+		if to_node_removed then
+			uci_del(t[".name"], "to_node")
+		end
+		if preproxy_removed or to_node_removed then
+			uci_del(t[".name"], "chain_proxy")
+		end
+	end
+
+	local nodes_to_delete = {}
+	local subscription_groups = {}
+	uci_foreach("nodes", function(t)
+		local id = t[".name"]
+		if selected[id] then
+			nodes_to_delete[#nodes_to_delete + 1] = id
+			if t.add_mode == "2" and t.group and t.group ~= "" then
+				subscription_groups[t.group] = true
+			end
+			return
+		end
+		clear_chain_proxy(t)
+		remove_selected_from_list(t, "urltest_node")
+		remove_selected_from_list(t, "balancing_node")
+		if selected[t.fallback_node] then
+			uci_del(id, "fallback_node")
+		end
 	end)
+
+	if selected[uci_get("@global[0]", "node")] then
+		uci_del("@global[0]", "node")
+	end
+	local replacement_node
+	uci_foreach("socks", function(t)
+		local id = t[".name"]
+		remove_selected_from_list(t, "autoswitch_backup_node")
+		if selected[t.node] then
+			if replacement_node == nil then
+				local node = api.get_random_normal_node(nodes_to_delete)
+				replacement_node = node and node[".name"] or false
+			end
+			if replacement_node then
+				uci_set(id, "node", replacement_node)
+			else
+				uci_set(id, "enabled", "0")
+			end
+		end
+	end)
+	local haproxy_to_delete = {}
+	uci_foreach("haproxy_config", function(t)
+		if selected[t.lbss] then
+			haproxy_to_delete[#haproxy_to_delete + 1] = t[".name"]
+		end
+	end)
+	for _, id in ipairs(haproxy_to_delete) do
+		uci_del(id)
+	end
+	uci_foreach("acl_rule", function(t)
+		if selected[t.node] then
+			uci_del(t[".name"], "node")
+		end
+	end)
+	uci_foreach("subscribe_list", function(t)
+		clear_chain_proxy(t)
+		if subscription_groups[t.remark] then
+			uci_del(t[".name"], "md5")
+		end
+	end)
+	for _, id in ipairs(nodes_to_delete) do
+		uci_del(id)
+	end
+
 	if redirect == "1" then
 		uci_save()
 		http.redirect(api.url("node_list"))
@@ -833,10 +878,12 @@ function app_update()
 		result = api.to_download_progress(appname, id, http.formvalue("total_size"))
 	elseif task == "install" then
 		if not luci.dispatcher.test_post_security() then return end
-		result = api.to_install_self(id, http.formvalue("force"))
+		local packages = jsonParse(http.formvalue("packages") or "[]")
+		result = api.to_install_self(id, http.formvalue("force"), packages)
 	else
-		local part = http.formvalue("part") == "2" and "2" or "1"
-		result = api.to_download(appname, http.formvalue("url"), http.formvalue("size"), id .. part, part == "2")
+		local part = http.formvalue("part") or ""
+		if not part:match("^[1-9]%d*$") then http_write_json({code = 1}); return end
+		result = api.to_download(appname, http.formvalue("url"), http.formvalue("size"), id .. "." .. part, part ~= "1")
 	end
 	http_write_json(result)
 end
@@ -860,6 +907,10 @@ function com_update(comname)
 	end
 
 	http_write_json(json)
+end
+
+function app_version()
+	http_write_json_ok(api.get_version())
 end
 
 function com_version(comname)
@@ -950,11 +1001,11 @@ function restore_backup()
 			uci:revert(c_config)
 			uci:revert(api.s_config)
 			luci.sys.call("echo '' > /tmp/log/passwall.log")
-			api.log(" * PassWall 备份文件上传成功…")
+			api.log(0, "PassWall " .. api.i18n.translate("Configuration file uploaded successfully…"))
 			local version_file = "passwall-version"
 			local version = luci.sys.exec("tar -xOf " .. file_path .. " " .. version_file .. " 2>/dev/null"):match("^%s*(.-)%s*$")
 			if version and version ~= "" then
-				api.log(" * 备份文件由 PassWall " .. version .. " 生成。")
+				api.log(0, api.i18n.translatef("Backup created by PassWall %s.", version))
 			end
 			local temp_dir = '/tmp/passwall_bak'
 			luci.sys.call("mkdir -p " .. temp_dir)
@@ -969,8 +1020,8 @@ function restore_backup()
 					end
 				end
 				if type == "all" or type == "client" then
-					api.log(" * PassWall 备份还原成功…")
-					api.log(" * 重启 PassWall 服务中…\n")
+					api.log(0, "PassWall " .. api.i18n.translate("Configuration restored successfully…"))
+					api.log(0, "PassWall " .. api.i18n.translate("Service restarting…") .. "\n")
 					api.sh_uci_set(c_config, "@global[0]", "flush_set", "1", true)
 					luci.sys.call('/etc/init.d/passwall restart > /dev/null 2>&1 &')
 				end
@@ -979,7 +1030,7 @@ function restore_backup()
 				end
 				result = { status = "success", message = "Upload completed", path = file_path }
 			else
-				api.log(" * PassWall 备份文件解压失败，请重试！")
+				api.log(0, "PassWall " .. api.i18n.translate("Configuration file decompression failed, please try again!"))
 				result = { status = "error", message = "Decompression failed" }
 			end
 			api.remove(temp_dir)
@@ -1009,9 +1060,9 @@ function reset_config()
 			for _, f in ipairs(files) do
 				luci.sys.call("cp -f /usr/share/passwall/rules/" .. f .. " /etc/passwall/rules/" .. f)
 			end
-			api.log(" * 恢复默认配置成功。")
+			api.log(0, api.i18n.translate("Restored the default configuration."))
 		else
-			api.log(" * 找不到默认配置文件，重置失败！")
+			api.log(0, api.i18n.translate("Default configuration file not found. Reset failed."))
 		end
 	elseif type == "server" then
 		uci:revert(api.s_config)
