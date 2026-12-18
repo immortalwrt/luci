@@ -78,10 +78,6 @@ o.placeholder = "255.255.255.0"
 o.default = o.placeholder
 o.rmempty = false
 
-o = s:taboption("network", Flag, "redirect_gateway", translate("Redirect gateway"))
-o.default = "1"
-o.rmempty = false
-
 o = s:taboption("network", Flag, "client_to_client", translate("Client to client"))
 o.default = "1"
 o.rmempty = false
@@ -108,6 +104,11 @@ o = s:taboption("network", Value, "dns_search", translate("DNS search domain"))
 o.datatype = "hostname"
 o.placeholder = "lan"
 o.rmempty = true
+
+o = s:taboption("network", Flag, "redirect_gateway", translate("Redirect gateway"))
+o.default = "1"
+o.rmempty = false
+o.description = translate("When enabled, clients route IPv4 traffic through the VPN by default. Disable this option to keep their existing Internet gateway and use Push routes to specify which networks to reach through the VPN.")
 
 o = s:taboption("network", DynamicList, "push_routes", translate("Push routes"))
 o.placeholder = "192.168.1.0/24"

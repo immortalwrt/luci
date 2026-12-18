@@ -109,7 +109,18 @@ start_instance() {
 	[ ! -s "/var/etc/${CONFIG}.include" ] && echo '#!/bin/sh' > /var/etc/${CONFIG}.include
 	
 	cat <<-EOF >> ${TMP_OVPN_PATH}/${cfgid}/up.sh
-		eval "\$(ipcalc.sh \${ifconfig_local} \${ifconfig_netmask})"
+		mask="\$ifconfig_netmask"
+		if [ -n "\$ifconfig_local" ] && [ -z "\$mask" ]; then
+			# net30 uses the two host addresses of a /30. Other peers need not share a subnet.
+			mask=255.255.255.255
+			host=\${ifconfig_local##*.}
+			if [ "\$((host % 4))" = 2 ] && [ "\$ifconfig_remote" = "\${ifconfig_local%.*}.\$((host - 1))" ]; then
+				mask=255.255.255.252
+			elif [ "\$((host % 4))" = 1 ] && [ "\$ifconfig_remote" = "\${ifconfig_local%.*}.\$((host + 1))" ]; then
+				mask=255.255.255.252
+			fi
+		fi
+		eval "\$(ipcalc.sh "\$ifconfig_local" "\$mask")"
 		
 		echo "\${IP}" > ${TMP_OVPN_PATH}/${cfgid}/ip
 		echo "\${NETWORK}" > ${TMP_OVPN_PATH}/${cfgid}/network
