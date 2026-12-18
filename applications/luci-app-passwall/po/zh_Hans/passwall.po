@@ -277,6 +277,9 @@ msgstr "关闭（不使用）"
 msgid "Proxy Mode"
 msgstr "代理模式"
 
+msgid "Rule lists such as Direct, Proxy and Block are enabled by default in preset modes."
+msgstr "预设模式下，直连、代理、屏蔽等规则列表默认启用。"
+
 msgid "Default Proxy Mode"
 msgstr "默认代理模式"
 
@@ -294,6 +297,15 @@ msgstr "GFW 列表"
 
 msgid "Not China List"
 msgstr "中国列表以外"
+
+msgid "Not China List (Mainland Whitelist, Recommended)"
+msgstr "中国列表以外（大陆白名单，推荐）"
+
+msgid "China List (Return Home)"
+msgstr "中国列表（回国）"
+
+msgid "Custom Advanced Combination"
+msgstr "自定义高级组合"
 
 msgid "China List"
 msgstr "中国列表"
@@ -464,6 +476,12 @@ msgstr "优选节点数量"
 msgid "The load balancer selects the optimal number of nodes, and traffic is randomly distributed among them."
 msgstr "负载均衡器选出最优节点的个数，流量将在这几个节点中随机分配。"
 
+msgid "Maximum RTT (second)"
+msgstr "最大 RTT（秒）"
+
+msgid "The maximum acceptable RTT duration for speed tests."
+msgstr "最高可接受的测速 RTT 时长。"
+
 msgid "Failure Tolerance (%)"
 msgstr "测速失败率容忍度（%）"
 
@@ -541,6 +559,9 @@ msgstr "导出分享URL"
 
 msgid "Generate QRCode"
 msgstr "生成二维码"
+
+msgid "Share URL is too long to generate a QR code."
+msgstr "分享链接过长，无法生成二维码。"
 
 msgid "Export Config File"
 msgstr "导出配置文件"
@@ -935,6 +956,12 @@ msgstr "根据 Geo 文件生成规则列表，包括 GFW、中国域名和中国
 msgid "GeoSite files without GFW rules cannot generate a GFW list (e.g. the original v2fly/Xray files)."
 msgstr "不含 GFW 规则的 GeoSite 文件无法生成 GFW 列表（如 v2fly/Xray 原版）。"
 
+msgid "Local LAN IP Auto Direct"
+msgstr "LAN 网段自动直连"
+
+msgid "Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core."
+msgstr "自动将路由器 LAN 口的 IP 网段加入直连列表，访问这些网段的流量不经过核心。"
+
 msgid "Enable Geo Data Parsing"
 msgstr "开启 Geo 数据解析"
 
@@ -1181,19 +1208,19 @@ msgstr "不是有效 IPv6 格式，请重新输入！"
 msgid "Not true format, please re-enter!"
 msgstr "不是正确的格式，请重新输入！"
 
-msgid "Plaintext: If this string matches any part of the targeting domain, this rule takes effet. Example: rule 'sina.com' matches targeting domain 'sina.com', 'sina.com.cn' and 'www.sina.com', but not 'sina.cn'."
+msgid "Plaintext: If this string matches any part of the targeting domain, this rule takes effect. Example: rule 'sina.com' matches targeting domain 'sina.com', 'sina.com.cn' and 'www.sina.com', but not 'sina.cn'."
 msgstr "纯字符串: 当此字符串匹配目标域名中任意部分，该规则生效。比如'sina.com'可以匹配'sina.com'、'sina.com.cn'和'www.sina.com'，但不匹配'sina.cn'。"
 
-msgid "Regular expression: Begining with 'regexp:', the rest is a regular expression. When the regexp matches targeting domain, this rule takes effect. Example: rule 'regexp:\\.goo.*\\.com$' matches 'www.google.com' and 'fonts.googleapis.com', but not 'google.com'."
+msgid "Regular expression: Beginning with 'regexp:', the rest is a regular expression. When the regexp matches targeting domain, this rule takes effect. Example: rule 'regexp:\\.goo.*\\.com$' matches 'www.google.com' and 'fonts.googleapis.com', but not 'google.com'."
 msgstr "正则表达式: 由'regexp:'开始，余下部分是一个正则表达式。当此正则表达式匹配目标域名时，该规则生效。例如'regexp:\\.goo.*\\.com$'匹配'www.google.com'、'fonts.googleapis.com'，但不匹配'google.com'。"
 
-msgid "Subdomain (recommended): Begining with 'domain:' and the rest is a domain. When the targeting domain is exactly the value, or is a subdomain of the value, this rule takes effect. Example: rule 'domain:v2ray.com' matches 'www.v2ray.com', 'v2ray.com', but not 'xv2ray.com'."
+msgid "Subdomain (recommended): Beginning with 'domain:' and the rest is a domain. When the targeting domain is exactly the value, or is a subdomain of the value, this rule takes effect. Example: rule 'domain:v2ray.com' matches 'www.v2ray.com', 'v2ray.com', but not 'xv2ray.com'."
 msgstr "子域名 (推荐): 由'domain:'开始，余下部分是一个域名。当此域名是目标域名或其子域名时，该规则生效。例如'domain:v2ray.com'匹配'www.v2ray.com'、'v2ray.com'，但不匹配'xv2ray.com'。"
 
-msgid "Full domain: Begining with 'full:' and the rest is a domain. When the targeting domain is exactly the value, the rule takes effect. Example: rule 'domain:v2ray.com' matches 'v2ray.com', but not 'www.v2ray.com'."
+msgid "Full domain: Beginning with 'full:' and the rest is a domain. When the targeting domain is exactly the value, the rule takes effect. Example: rule 'full:v2ray.com' matches 'v2ray.com', but not 'www.v2ray.com'."
 msgstr "完整匹配: 由'full:'开始，余下部分是一个域名。当此域名完整匹配目标域名时，该规则生效。例如'full:v2ray.com'匹配'v2ray.com'但不匹配'www.v2ray.com'。"
 
-msgid "Pre-defined domain list: Begining with 'geosite:' and the rest is a name, such as geosite:google or geosite:cn."
+msgid "Pre-defined domain list: Beginning with 'geosite:' and the rest is a name, such as geosite:google or geosite:cn."
 msgstr "预定义域名列表：由'geosite:'开头，余下部分是一个名称，如geosite:google或者geosite:cn。"
 
 msgid "Sing-Box is compatible with Geo rules and rule-set. rule-set begin with 'rule-set:remote:' or 'rule-set:local:'."
@@ -1202,7 +1229,7 @@ msgstr "Sing-Box 可兼容 Geo 规则和规则集，规则集由 'rule-set:remot
 msgid "Such as:"
 msgstr "例如："
 
-msgid "Annotation: Begining with #"
+msgid "Annotation: Beginning with #"
 msgstr "注释: 由 # 开头"
 
 msgid "Invert match result."
@@ -1313,11 +1340,17 @@ msgstr "是否允许不安全连接。当勾选时，将跳过证书验证。"
 msgid "%s Node Use Type"
 msgstr "%s 节点使用类型"
 
+msgid "Other"
+msgstr "其他"
+
 msgid "UDP relay mode"
 msgstr "UDP 中继模式"
 
 msgid "Congestion control algorithm"
 msgstr "拥塞控制算法"
+
+msgid "Keep Alive"
+msgstr "保活间隔"
 
 msgid "Heartbeat interval(second)"
 msgstr "保活心跳包发送间隔（单位：秒）"
@@ -1526,8 +1559,11 @@ msgstr "无法移动新文件到：%s"
 msgid "An XHttpObject in JSON format, used for sharing."
 msgstr "JSON 格式的 XHttpObject，用来实现分享。"
 
-msgid "Enable Mux.Cool"
-msgstr "启用 Mux.Cool"
+msgid "Multiplex"
+msgstr "多路复用"
+
+msgid "Mux protocol"
+msgstr "多路复用协议"
 
 msgid "Mux concurrency"
 msgstr "最大并发连接数"
@@ -1720,6 +1756,9 @@ msgstr "如果节点地址是域名，则将使用此 DNS 进行解析。"
 
 msgid "Note: For node-specific DNS only. Keep Auto to avoid extra overhead."
 msgstr "注意：仅用于节点专用 DNS，通常请保持自动，以免增加开销。"
+
+msgid "Note: Auto tries to extract node DNS from Clash subscriptions. Disable skips extraction."
+msgstr "注意：自动尝试提取 Clash 订阅中的节点 DNS，禁用则不提取。"
 
 msgid "Enable Happy Eyeballs"
 msgstr "启用 Happy Eyeballs"
@@ -1994,6 +2033,9 @@ msgstr "未知错误"
 
 msgid "MASQUE Path"
 msgstr "MASQUE 路径"
+
+msgid "MASQUE XMUX connections"
+msgstr "MASQUE XMUX 连接数"
 
 msgid "Custom HTTP Headers"
 msgstr "自定义 HTTP 请求头"

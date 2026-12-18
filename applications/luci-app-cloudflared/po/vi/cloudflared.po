@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"PO-Revision-Date: 2026-10-13 21:56+0000\n"
-"Last-Translator: Pavel Borecki <pavelbo@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-08 13:33+0000\n"
+"Last-Translator: Martin Olmer <izflek@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Vietnamese <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationscloudflared/vi/>\n"
 "Language: vi\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/log.js:89
 msgid "All"
@@ -45,13 +45,13 @@ msgstr "Đường dẫn tệp cấu hình"
 msgid "Configuration"
 msgstr "Cấu hình"
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:76
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:99
 #, fuzzy
 msgid "Connection ID"
 msgstr "ID kết nối"
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:54
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:90
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:77
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:113
 #, fuzzy
 msgid "Connections"
 msgstr "Kết nối"
@@ -65,17 +65,17 @@ msgstr ""
 "Tạo và quản lý mạng của bạn trên bảng điều khiển <a %s>Cloudflare Zero "
 "Trust</a>."
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:53
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:76
 msgid "Created At"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:79
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:102
 msgid "Data Center"
 msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:97
 msgid "Debug"
-msgstr ""
+msgstr "Debug"
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/log.js:96
 msgctxt "Log direction"
@@ -93,7 +93,7 @@ msgstr "Bật lên"
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:94
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/log.js:92
 msgid "Error"
-msgstr ""
+msgstr "Lỗi"
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:93
 msgid "Fatal"
@@ -107,13 +107,20 @@ msgstr ""
 msgid "Grant access to Cloudflared configuration"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:52
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:75
 msgid "ID"
 msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:96
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/log.js:90
 msgid "Info"
+msgstr "Thông tin"
+
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:46
+msgid ""
+"Listing Cloudflare tunnels requires an account origin certificate "
+"(cert.pem). Token-only remotely managed tunnels do not provide one; use the "
+"Configuration tab for tunnel status."
 msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/log.js:85
@@ -130,27 +137,27 @@ msgstr "Hướng nhật ký:"
 msgid "Logging level"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:51
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:74
 msgid "Name"
 msgstr "Tên"
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:85
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:108
 msgid "No connections"
 msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:55
 msgid "Not Running"
-msgstr ""
+msgstr "Không Chạy"
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:79
 msgid "Obtain a certificate <a %s>here</a>."
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:78
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:101
 msgid "Opened At"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:77
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:100
 msgid "Origin IP"
 msgstr ""
 
@@ -160,7 +167,7 @@ msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:54
 msgid "Running"
-msgstr ""
+msgstr "Đang chạy"
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:43
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:70
@@ -192,12 +199,19 @@ msgstr ""
 msgid "Token"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:96
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:47
+msgid ""
+"Tunnel listing is unavailable (%s). Use the Configuration tab for service "
+"status."
+msgstr ""
+
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:50
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:119
 #: applications/luci-app-cloudflared/root/usr/share/luci/menu.d/luci-app-cloudflared.json:22
 msgid "Tunnels"
 msgstr ""
 
-#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:48
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:71
 msgid "Tunnels Information"
 msgstr ""
 
@@ -220,4 +234,8 @@ msgstr ""
 
 #: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/config.js:95
 msgid "Warning"
+msgstr "Cảnh báo"
+
+#: applications/luci-app-cloudflared/htdocs/luci-static/resources/view/cloudflared/tunnels.js:47
+msgid "unknown error"
 msgstr ""

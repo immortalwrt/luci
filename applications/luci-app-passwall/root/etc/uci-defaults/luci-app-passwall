@@ -2,7 +2,7 @@
 
 if [ -e "/etc/config/ucitrack" ]; then
 	uci -q batch <<-EOF
- 		delete ucitrack.@passwall[-1]
+		delete ucitrack.@passwall[-1]
 		add ucitrack passwall
 		set ucitrack.@passwall[-1].init=passwall
 		commit ucitrack
@@ -101,12 +101,25 @@ for sid in $(uci show passwall | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=
 	uci -q delete "passwall.${sid}.udp_node"
 done
 
+if ! uci -q get 'passwall.@global[0].proxy_mode_preset' >/dev/null 2>&1; then
+	uci -q set 'passwall.@global[0].proxy_mode_preset=custom'
+fi
+
+for sid in $(uci show passwall | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=' -sf 1); do
+	if ! uci -q get "passwall.${sid}.proxy_mode_preset" >/dev/null 2>&1; then
+		uci -q set "passwall.${sid}.proxy_mode_preset=custom"
+	fi
+done
+
 uci -q commit passwall
 
 sed -i "s#add_from#group#g" /etc/config/passwall 2>/dev/null
 
+rm -f /usr/share/passwall/rules/*.nft
+rm -rf /tmp/etc/passwall_tmp
+
 rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
-rm -rf /tmp/luci-modulecache /tmp/etc/passwall_tmp
+rm -rf /tmp/luci-modulecache
 killall -HUP rpcd 2>/dev/null
 
 exit 0

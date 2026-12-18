@@ -136,24 +136,34 @@ const RSN_CIPHER_MAP = {
 };
 
 const RSN_AKM_MAP = {
-    "00-0f-ac-1": "802.1X",
-    "00-0f-ac-2": "PSK",
-    "00-0f-ac-3": "FT 802.1X",
-    "00-0f-ac-4": "FT PSK",
-    "00-0f-ac-5": "WPA2 Enterprise SHA-256",
-    "00-0f-ac-6": "WPA2 PSK SHA-256",
-    "00-0f-ac-7": "TDLS",
-    "00-0f-ac-8": "SAE",
-    "00-0f-ac-9": "FT SAE",
-    "00-0f-ac-10": _("AP PeerKey"),
-    "00-0f-ac-11": "Suite B 192-bit",
-    "00-0f-ac-12": "Suite B 192-bit FT",
-    "00-0f-ac-13": "FILS SHA-256",
-    "00-0f-ac-14": "FILS SHA-384",
-    "00-0f-ac-15": "FILS FT SHA-256",
-    "00-0f-ac-16": "FILS FT SHA-384",
-    "00-0f-ac-17": "OWE",
-    "00-0f-ac-18": "FT OWE",
+	"00-0f-ac-1": "802.1X-SHA1",
+	"00-0f-ac-2": "PSK-SHA1",
+	"00-0f-ac-3": "802.1X-SHA256-FT",
+	"00-0f-ac-4": "PSK-SHA256-FT",
+	"00-0f-ac-5": "802.1X-SHA256",
+	"00-0f-ac-6": "PSK-SHA256",
+	"00-0f-ac-7": "TDLS-SHA256",
+	"00-0f-ac-8": "SAE-SHA256",
+	"00-0f-ac-9": "SAE-SHA256-FT",
+	"00-0f-ac-10": _("AP PeerKey"),
+	"00-0f-ac-11": "802.1X_Suite_B-SHA256-128bit",
+	"00-0f-ac-12": "802.1X_Suite_B-SHA384-192bit",
+	"00-0f-ac-13": "802.1X-SHA384-192bit-FT",
+	"00-0f-ac-14": "FILS-SHA256",
+	"00-0f-ac-15": "FILS-SHA384",
+	"00-0f-ac-16": "FILS-SHA256-FT",
+	"00-0f-ac-17": "FILS-SHA384-FT",
+	"00-0f-ac-18": "OWE",
+	"00-0f-ac-19": "PSK-SHA384-FT",
+	"00-0f-ac-20": "PSK-SHA384",
+	"00-0f-ac-21": "PASN-SHA256",
+	"00-0f-ac-22": "802.1X-SHA384-FT",
+	"00-0f-ac-23": "802.1X-SHA384",
+	"00-0f-ac-24": "SAE_EXT_KEY-SHA256/384/512",
+	"00-0f-ac-25": "SAE_EXT_KEY-SHA256/384/512-FT",
+	"00-0f-ac-29": "EPPKE",
+	"00-0f-ac-31": "PQC",
+	"00-0f-ac-32": "PQC-FT",
 };
 
 function translateCipher(value) {
@@ -227,21 +237,13 @@ function collectWlanAPInfos(compactconnectioninfo_table_entries, wlanAPInfos) {
 	}
 };
 
-const callNetworkRrdnsLookup = rpc.declare({
-	object: 'network.rrdns',
-	method: 'lookup',
-	params: [ 'addrs', 'timeout', 'limit' ],
-	expect: { '': {} }
-});
-
-
 function collectRemoteHosts (remotehosttableentries,Remotehosts) {
 	const getUndefinedDnsCacheIPs = (Remotehosts, dns_cache) =>
 		Object.keys(Remotehosts).filter(IPaddr => !dns_cache.hasOwnProperty(IPaddr));
 
 	const ipAddrs = getUndefinedDnsCacheIPs(Remotehosts, dns_cache);
 
-	L.resolveDefault(callNetworkRrdnsLookup(ipAddrs, 1000, 1000), {}).then(function(replies) {
+	L.resolveDefault(network.reverseLookup(ipAddrs, 1000, 1000), {}).then(function(replies) {
 				for (let address of ipAddrs) {
 					if (!address)
 						continue;
@@ -333,7 +335,7 @@ const Settingstitle = form.DummyValue.extend({
 			E('h3', _('Settings')),
 			E('div',
 				_('The first four options below are mandatory.') + ' ' +
-				_('Also be sure to enable rrm reports, 80211kv, etc.') + ' ' +
+				_('Also be sure to enable rrm reports, 802.11kv, etc.') + ' ' +
 				_('See <a %s>documentation</a>').format('href="https://openwrt.org/docs/guide-user/network/wifi/usteer"')
 			),
 		]);
@@ -379,11 +381,6 @@ function getCipherAKM() {
 }
 
 return view.extend({
-	callHostHints: rpc.declare({
-		object: 'luci-rpc',
-		method: 'getHostHints',
-		expect: {'': {}}
-	}),
 	callGetRemotehosts: rpc.declare({
 		object: 'usteer',
 		method: 'remote_hosts',
@@ -407,7 +404,7 @@ return view.extend({
 	load() {
 		return Promise.all([
 			rpc.list('usteer'),
-			this.callHostHints().catch (function (){return null;}),
+			network.fetchHostHints().catch (function (){return null;}),
 			this.callGetRemotehosts().catch (function (){return null;}),
 			this.callGetRemoteinfo().catch (function (){return null;}),
 			this.callGetLocalinfo().catch (function (){return null;}),
@@ -457,7 +454,7 @@ return view.extend({
 			m = new form.Map('usteer', _('Usteer'),
 				_('Usteer is not running. Make sure it is installed and running.') +' '+
 				_('An incorrect parameter can cause usteer to fail to start up.') +' '+
-				_('To start it running try %s').format('<code>/etc/init.d/usteer start</code>')
+				_('To get it started, try running %s').format('<code>/etc/init.d/usteer start</code>')
 			);
 		}
 
@@ -612,8 +609,8 @@ return view.extend({
 		o.datatype = 'uinteger';
 
 		o = s.taboption('settings', form.Value, 'roam_scan_timeout', _('Roam scan timeout'),
-			_('Retry scanning when roam_scan_tries is exceeded after this timeout (in ms).') +
-			_(' In case this option is disabled, the client is kicked instead')
+			_('When roam_scan_tries is exceeded, retry scanning after this timeout (in ms).') + ' ' +
+			_('In case this option is disabled, the client is kicked instead')
 		);
 		o.optional = true;
 		o.placeholder = 0;
@@ -754,7 +751,7 @@ return view.extend({
 		}
 
 		if (Initscript.includes('band_steering_signal_threshold')) {
-			o = s.taboption('settings', form.Value, 'band_steering_signal_threshold ', _('Band steering signal threshold'), 
+			o = s.taboption('settings', form.Value, 'band_steering_signal_threshold', _('Band steering signal threshold'), 
 				_('SNR difference that the signal must be better compared to signal was on connection to node.')+' '+
 				_('Avoids conflicts between roaming and band-steering policies.')+' '+
 				_('A value of 0 disables threshold.')
@@ -772,7 +769,7 @@ return view.extend({
 			poll.add(L.bind(function() {
 				return Promise.all([
 				rpc.list('usteer'),
-				this.callHostHints().catch (function (){return null;}),
+				network.fetchHostHints().catch (function (){return null;}),
 				this.callGetRemotehosts().catch (function (){return null;}),
 				this.callGetRemoteinfo().catch (function (){return null;}),
 				this.callGetLocalinfo().catch (function (){return null;}),

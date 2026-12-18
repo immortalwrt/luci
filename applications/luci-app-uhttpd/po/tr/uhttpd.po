@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"PO-Revision-Date: 2026-06-09 01:02+0000\n"
-"Last-Translator: Oğuz Ersen <oguz@ersen.moe>\n"
+"PO-Revision-Date: 2026-12-02 13:06+0000\n"
+"Last-Translator: semih <str@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Turkish <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationsuhttpd/tr/>\n"
 "Language: tr\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:156
 msgid ""
@@ -32,7 +32,7 @@ msgstr "Gelişmiş Ayarlar"
 
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:156
 msgid "Aliases"
-msgstr "Diğer isimler"
+msgstr "Takma adlar"
 
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:169
 msgid "Base directory for files to be served"
@@ -42,13 +42,14 @@ msgstr "Sunulacak dosyalar için temel dizin"
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:57
 msgid "Bind to specific interface:port (by specifying interface address)"
 msgstr ""
-"Belirli bir arabirime bağlan: bağlantı noktası (arabirim adresini belirterek)"
+"Belirli bir arayüz:bağlantı noktası çiftine bağlan (arayüz adresini "
+"belirterek)"
 
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:147
 msgid "CGI filetype handler"
 msgstr "CGI dosya türü işleyicisi"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:173
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:174
 msgid "CGI is disabled if not present."
 msgstr "Mevcut değilse CGI devre dışı bırakılır."
 
@@ -57,15 +58,15 @@ msgid "Config file (e.g. for credentials for Basic Auth)"
 msgstr ""
 "Yapılandırma dosyası (ör. Temel Kimlik Doğrulama için kimlik bilgileri için)"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:207
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:208
 msgid "Connection reuse"
 msgstr "Bağlantının yeniden kullanımı"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:248
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:249
 msgid "Country"
 msgstr "Ülke"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:193
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:194
 msgid "Disable JSON-RPC authorization via ubus session API"
 msgstr ""
 "Ubus oturum API'si aracılığıyla JSON-RPC yetkilendirmesini devre dışı bırakın"
@@ -86,11 +87,11 @@ msgstr "Belgenin tutulduğu yer"
 msgid "E.g specify with index.html and index.php when using PHP"
 msgstr "Örneğin PHP kullanırken index.html ve index.php ile belirtin"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:180
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:181
 msgid "Embedded Lua interpreter is disabled if not present."
 msgstr "Gömülü Lua yorumlayıcı program mevcut değilse devre dışı bırakılır."
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:189
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:190
 msgid "Enable JSON-RPC Cross-Origin Resource Support"
 msgstr "JSON-RPC Cross-Origin Kaynak Desteğini Etkinleştir"
 
@@ -111,7 +112,7 @@ msgstr ""
 msgid "Full Web Server Settings"
 msgstr "Tam Web Sunucusu Ayarları"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:180
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:181
 msgid "Full real path to handler for Lua scripts"
 msgstr "Lua betikleri için işleyiciye tam gerçek yol"
 
@@ -139,7 +140,7 @@ msgstr "HTTPS Özel Anahtar (DER ya da PEM formatı)"
 msgid "HTTPS listener (address:port)"
 msgstr "HTTPS dinleyicisi (address:port)"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:240
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:241
 msgid "If empty, a random/unique value is used in cert generation"
 msgstr "Boş ise, sertifika oluşturmada rastgele/benzersiz bir değer kullanılır"
 
@@ -159,39 +160,39 @@ msgstr ""
 "Dosya sonlarıyla ilişkilendirilecek yorumlayıcı ('suffix=handler', ör. "
 "'.php=/usr/bin/php-cgi')"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:233
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:234
 msgid "Length of key in bits"
 msgstr "Bit cinsinden anahtar uzunluğu"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:242
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:243
 msgid "Location"
 msgstr "Konum"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:217
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:218
 msgid "Maximum number of connections"
 msgstr "Maksimum bağlantı sayısı"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:221
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:222
 msgid "Maximum number of script requests"
 msgstr "Maksimum betik sayısı"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:197
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:198
 msgid "Maximum wait time for Lua, CGI, or ubus execution"
 msgstr "Lua, CGI veya ubus yürütmesi için maksimum bekleme süresi"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:202
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:203
 msgid "Maximum wait time for network activity"
 msgstr "Ağ etkinliği için maksimum bekleme süresi"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:240
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:241
 msgid "Organization"
 msgstr "Organizasyon"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:186
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:187
 msgid "Override path for ubus socket"
 msgstr "Ubus soketi için yolu geçersiz kıl"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:173
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:174
 msgid "Path prefix for CGI scripts"
 msgstr "CGI betikleri için yol öneki"
 
@@ -200,7 +201,7 @@ msgid ""
 "Prevent access from private (RFC1918) IPs on an interface if it has an "
 "public IP address"
 msgstr ""
-"Genel bir IP adresine sahipse, bir arabirimdeki özel (RFC1918) IP'lerden "
+"Genel bir IP adresine sahipse, bir arayüzdeki özel (RFC1918) IP'lerden "
 "erişimi engelleyin"
 
 #: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:159
@@ -219,7 +220,7 @@ msgstr "Sertifika ve anahtar konfigürasyonunu kaldır"
 msgid "Remove old certificate and key"
 msgstr "Eski sertifika ve anahtarı kaldır"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:237
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:238
 msgid "Server Hostname"
 msgstr "Sunucu Ana Makina Adı"
 
@@ -228,12 +229,12 @@ msgid ""
 "Settings which are either rarely needed or which affect serving the WebUI"
 msgstr "Nadiren ihtiyaç duyulan veya WebUI sunmayı etkileyen ayarlar"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:245
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:246
 msgctxt "Certificate state, region or province"
 msgid "State"
 msgstr "Ülke"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:212
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:213
 msgid "TCP Keepalive"
 msgstr "TCP Keepalive"
 
@@ -243,7 +244,7 @@ msgstr ""
 "Bu, aynı kullanmak için sertifika, anahtar ve yapılandırmayı kalıcı olarak "
 "siler."
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:229
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:230
 msgid "Valid for # of Days"
 msgstr "# gün geçerlilik süresi"
 
@@ -255,11 +256,11 @@ msgstr ""
 "'404 Bulunamadı' durumunda görüntülenecek sanal URL veya CGI betiği. \"/\" "
 "İle başlamalıdır"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:176
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:177
 msgid "Virtual path prefix for Lua scripts"
 msgstr "Lua betikleri için sanal yol öneki"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:183
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:184
 msgid "Virtual path prefix for ubus via JSON-RPC integration"
 msgstr "JSON-RPC entegrasyonu aracılığıyla ubus için sanal yol öneki"
 
@@ -267,7 +268,7 @@ msgstr "JSON-RPC entegrasyonu aracılığıyla ubus için sanal yol öneki"
 msgid "Will not use HTTP authentication if not present"
 msgstr "Mevcut değilse HTTP kimlik doğrulamasını kullanmayacak"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:237
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:238
 msgid "a.k.a CommonName"
 msgstr "diğer adıyla Ortak Ad"
 
@@ -276,7 +277,7 @@ msgstr "diğer adıyla Ortak Ad"
 msgid "uHTTPd"
 msgstr "uHTTPd"
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:225
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:226
 msgid "uHTTPd Self-signed Certificate Parameters"
 msgstr "uHTTPd kendinden imzalı sertifika değişkenleri"
 
@@ -288,7 +289,7 @@ msgstr ""
 "uHTTPd, aşağıda gösterilen yapılandırmayı kullanarak yeni bir kendinden "
 "imzalı sertifika oluşturacaktır."
 
-#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:183
+#: applications/luci-app-uhttpd/htdocs/luci-static/resources/view/uhttpd/uhttpd.js:184
 msgid "ubus integration is disabled if not present"
 msgstr "yoksa ubus entegrasyonu devre dışı bırakılır"
 

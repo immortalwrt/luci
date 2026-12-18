@@ -16,12 +16,6 @@ const callDawnGetHearingMap = rpc.declare({
 	expect: { }
 });
 
-const callHostHints = rpc.declare({
-	object: 'luci-rpc',
-	method: 'getHostHints',
-	expect: { }
-});
-
 function isDawnRPCAvailable() {
     return rpc.list("dawn").then(function(signatures) {
         return 'dawn' in signatures && 'get_network' in signatures.dawn && 'get_hearing_map' in signatures.dawn;
@@ -49,8 +43,11 @@ function getChannelFromFrequency(freq) {
 	else if (freq >= 4910 && freq <= 4980) {
 		return (freq - 4000) / 5;
 	}
-	else if (freq <= 5935) {
+	else if (freq < 5935) {
 		return (freq - 5000) / 5;
+	}
+	else if (freq == 5935) {
+		return 2;
 	}
 	else if (freq <= 45000) {
 		return (freq - 5950) / 5;
@@ -82,7 +79,6 @@ function getDawnServiceNotRunningErrorMessage() {
 return L.Class.extend({
 	callDawnGetNetwork: callDawnGetNetwork, 
 	callDawnGetHearingMap: callDawnGetHearingMap,
-	callHostHints: callHostHints,
 	isDawnRPCAvailable: isDawnRPCAvailable,
 	getAvailableText: getAvailableText,
 	getYesText: getYesText,

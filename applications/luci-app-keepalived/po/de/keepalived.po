@@ -1,8 +1,7 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-10-12 11:12+0000\n"
-"Last-Translator: Werner Schleifer "
-"<werner.schleifer@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-04 16:54+0000\n"
+"Last-Translator: Dirk Brenken <dibdot@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationskeepalived/de/>\n"
 "Language: de\n"
@@ -10,7 +9,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.11.1.dev0\n"
 
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/vrrp_instance.js:205
 msgid "2"
@@ -105,7 +104,7 @@ msgstr ""
 "beizubehalten, auch wenn ein Rechner mit höherer Priorität wieder online "
 "geht."
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:23
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:33
 msgid "Alternative config"
 msgstr "Alternative Konfig"
 
@@ -131,6 +130,12 @@ msgstr "Backup"
 msgid "Blackhole"
 msgstr "Blackhole"
 
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:25
+msgid ""
+"Bypass UCI-generated configuration and load a native keepalived.conf "
+"directly from a file you provide."
+msgstr ""
+
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/servers.js:159
 msgid "Check"
 msgstr "Überprüfe"
@@ -139,7 +144,7 @@ msgstr "Überprüfe"
 msgid "Connect Timeout"
 msgstr "Verbindungs-Timeout"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:18
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:22
 msgid "Contents have been saved."
 msgstr "Der Inhalt wurde gespeichert."
 
@@ -179,7 +184,7 @@ msgstr "Verzögern vor Neuversuch"
 msgid "Delay Loop"
 msgstr "Verzögerung"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:67
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:77
 msgid "Delay in seconds before VRRP instances start up after"
 msgstr "Verzögerung in Sekunden beim Starten von VRRP-Instanzen"
 
@@ -231,7 +236,7 @@ msgstr "Primäres Tracking deaktivieren"
 msgid "Do not send VRRP adverts over VRRP multicast group."
 msgstr "Keine VRRP-Anzeigen über die VRRP-Multicast-Gruppe senden."
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:34
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:44
 msgid "EMail accounts that will receive the notification mail"
 msgstr "E-Mail-Konten, die die Benachrichtigungsmail erhalten sollen"
 
@@ -243,7 +248,7 @@ msgstr "EMail-Alarm"
 msgid "Email Notification"
 msgstr "E-Mail Benachrichtigung"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:39
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:49
 msgid "Email to use when processing “MAIL FROM:” SMTP command"
 msgstr ""
 "E-Mail, die bei der Verarbeitung des SMTP-Befehls „MAIL FROM:“ zu verwenden "
@@ -257,7 +262,7 @@ msgstr "Aktivieren"
 msgid "Enable Sync"
 msgstr "Synchronisation einschalten"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:15
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:16
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/servers.js:137
 msgid "Enabled"
 msgstr "Aktiviert"
@@ -487,7 +492,7 @@ msgstr ""
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/vrrp_instance.js:32
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/status/include/35_keepalived.js:30
 msgid "Interface"
-msgstr "Interface"
+msgstr "Schnittstelle"
 
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/vrrp_instance.js:33
 msgid "Interface for inside_network, bound by VRRP"
@@ -514,7 +519,7 @@ msgstr ""
 "Der Exit-Code wird für alle VRRP-Instanzen und Sync-Gruppen, die überwacht "
 "werden, aufgezeichnet"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:11
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:12
 msgid "Keepalived Global Settings"
 msgstr "Allgemeine Einstellungen"
 
@@ -522,7 +527,7 @@ msgstr "Allgemeine Einstellungen"
 msgid "Keepalived Instances"
 msgstr "Instanzen"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:26
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:29
 msgid "Keepalived.user"
 msgstr "Keepalived.Nutzer"
 
@@ -539,7 +544,7 @@ msgstr "Least-Connection"
 msgid "Link"
 msgstr "Verknüpfung"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:28
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:38
 msgid "Link Polling"
 msgstr "Link Abfrage"
 
@@ -563,11 +568,11 @@ msgstr "Markierung"
 msgid "Master"
 msgstr "Master"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:55
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:65
 msgid "Multicast Group to use for IPv4 VRRP adverts"
 msgstr "Multicast-Gruppe, die für IPv4-VRRP Adverts verwendet werden soll"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:61
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:71
 msgid "Multicast Group to use for IPv6 VRRP adverts"
 msgstr "Multicast-Gruppe, die für IPv6-VRRP Adverts verwendet werden soll"
 
@@ -610,11 +615,11 @@ msgstr "Keine"
 msgid "Notification"
 msgstr "Benachrichtigung"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:33
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:43
 msgid "Notification E-Mail"
 msgstr "E-Mail Benachrichtigung"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:38
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:48
 msgid "Notification E-Mail From"
 msgstr "Absender der E-Mail Benachrichtigung"
 
@@ -665,7 +670,7 @@ msgstr "Granularität beibehalten"
 msgid "Persist Timeout"
 msgstr "Timeout beibehalten"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:29
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:39
 msgid ""
 "Poll to detect media link failure using ETHTOOL, MII or ioctl interface "
 "otherwise uses netlink interface"
@@ -761,7 +766,7 @@ msgstr "Route"
 msgid "Route Table"
 msgstr "Routentabelle"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:18
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:19
 msgid "Router ID"
 msgstr "Router-ID"
 
@@ -784,11 +789,11 @@ msgstr ""
 "Routen würden in statische und virtuelle Routen von VRRP-Instanzen "
 "referenziert werden"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:48
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:58
 msgid "SMTP Connect Timeout"
 msgstr "SMTP Verbindungs-Timeout"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:43
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:53
 msgid "SMTP Server"
 msgstr "SMTP Server"
 
@@ -857,7 +862,7 @@ msgstr ""
 "Server, der dem Pool hinzugefügt wird, wenn alle echten Server ausgefallen "
 "sind"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:44
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:54
 msgid "Server to use for sending mail notifications"
 msgstr ""
 "Server, der für den Versand von E-Mail-Benachrichtigungen verwendet wird"
@@ -914,7 +919,7 @@ msgstr ""
 "Statische Routen werden von vrrpd nicht verschoben, sie bleiben auf dem "
 "Rechner."
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:19
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:20
 msgid "String identifying the machine (need not be hostname)"
 msgstr ""
 "Zeichenfolge zur Identifizierung des Rechners (muss nicht der Hostname sein)"
@@ -966,7 +971,7 @@ msgstr ""
 msgid "There are no active instances"
 msgstr "Es gibt keine aktiven Instanzen"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:27
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:43
 msgid ""
 "This is the /etc/keepalived.user file in which custom commands can be "
 "defined."
@@ -985,7 +990,7 @@ msgstr ""
 msgid "Time in seconds to delay preempting compared"
 msgstr "Zeit in Sekunden zur Verzögerung des Preempting Vergleiches"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:49
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:59
 msgid "Timeout in seconds for SMTP stream processing"
 msgstr "Zeitüberschreitung in Sekunden für die SMTP-Stream-Verarbeitung"
 
@@ -1044,7 +1049,11 @@ msgstr "URLs"
 msgid "URLs can be referenced into Real Servers to test"
 msgstr "URLs können in Real Servern referenziert werden"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:20
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:33
+msgid "Unable to read %s: %s"
+msgstr ""
+
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/notification.js:24
 msgid "Unable to save contents: %s"
 msgstr "Inhalt kann nicht gespeichert werden: %s"
 
@@ -1076,6 +1085,10 @@ msgstr "VMAC Base verwenden"
 msgid "Use VRRP Virtual MAC"
 msgstr "VRRP Virtual MAC verwenden"
 
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:24
+msgid "Use alternative config file"
+msgstr ""
+
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/servers.js:175
 msgid "User Check Script"
 msgstr "Prüfskript verwenden"
@@ -1098,11 +1111,11 @@ msgstr "VRRP IP von VRRP ausgeschlossen."
 msgid "VRRP Instance"
 msgstr "VRRP-Instanz"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:54
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:64
 msgid "VRRP Multicast Group 4"
 msgstr "VRRP Multicast-Gruppe 4"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:60
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:70
 msgid "VRRP Multicast Group 6"
 msgstr "VRRP Multicast-Gruppe 6"
 
@@ -1115,7 +1128,7 @@ msgstr "VRRP-Skript"
 msgid "VRRP Scripts must be configured for Track Scripts"
 msgstr "VRRP-Skripte müssen für Track-Skripte konfiguriert werden"
 
-#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:66
+#: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/globals.js:76
 msgid "VRRP Startup Delay"
 msgstr "VRRP-Startverzögerung"
 
@@ -1195,7 +1208,7 @@ msgstr ""
 
 #: applications/luci-app-keepalived/htdocs/luci-static/resources/view/keepalived/route.js:53
 msgid "default"
-msgstr "Vorgabe"
+msgstr "Standard"
 
 #~ msgid "Fail"
 #~ msgstr "Ausfall"

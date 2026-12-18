@@ -447,16 +447,25 @@ const CBIMap = CBIAbstractElement.extend(/** @lends LuCI.form.Map.prototype */ {
 	 * Returns a (possibly empty) DOM `NodeList` containing the found DOM nodes.
 	 */
 	findElements(...args) /* ... */{
-		let q = null;
+		return this.root.querySelectorAll(this.elementQuery('findElements', args));
+	},
 
+	/**
+	 * Build the selector expression of `findElements()` and `findElement()`.
+	 *
+	 * @private
+	 * @param {string} caller
+	 * @param {Array<string>} args
+	 * @returns {string}
+	 */
+	elementQuery(caller, args) {
 		if (args.length == 1)
-			q = args[0];
-		else if (args.length == 2)
-			q = '[%s="%s"]'.format(args[0], args[1]);
-		else
-			L.error('InternalError', 'Expecting one or two arguments to findElements()');
+			return args[0];
 
-		return this.root.querySelectorAll(q);
+		if (args.length == 2)
+			return '[%s="%s"]'.format(args[0], args[1]);
+
+		L.error('InternalError', `Expecting one or two arguments to ${caller}()`);
 	},
 
 	/**
@@ -492,8 +501,11 @@ const CBIMap = CBIAbstractElement.extend(/** @lends LuCI.form.Map.prototype */ {
 	 * Returns the first found DOM node or `null` if no element matched.
 	 */
 	findElement(...args) /* ... */{
-		const res = this.findElements(...args);
-		return res.length ? res[0] : null;
+		/*
+		 * querySelector() stops at the first match, while
+		 * querySelectorAll() always searches the whole map.
+		 */
+		return this.root.querySelector(this.elementQuery('findElement', args));
 	},
 
 	/**
@@ -636,7 +648,7 @@ const CBIMap = CBIAbstractElement.extend(/** @lends LuCI.form.Map.prototype */ {
 						E('p', {}, [ _('An error occurred while saving the form:') ]),
 						E('p', {}, [ E('em', { 'style': 'white-space:pre-wrap' }, [ e.message ]) ]),
 						E('div', { 'class': 'right' }, [
-							E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, [ _('Dismiss') ])
+							E('button', { 'class': 'cbi-button', 'data-modal-cancel': true, 'click': ui.hideModal }, [ _('Dismiss') ])
 						])
 					]);
 				}
@@ -1312,11 +1324,18 @@ const CBIAbstractSection = CBIAbstractElement.extend(/** @lends LuCI.form.Abstra
 		let changed = false;
 		const sids = this.cfgsections();
 
+		/*
+		 * Query the rendered sections once, instead of searching the
+		 * whole map for each section.
+		 */
+		const rendered = new Set(Array.from(this.map.findElements('[data-section-id]'),
+			(el) => el.getAttribute('data-section-id')));
+
 		for (let i = 0, sid = sids[0]; (sid = sids[i]) != null; i++) {
 			/*
 			 * do not remove elements that are not rendered yet
 			 */
-			if (!this.map.findElement('data-section-id', sid))
+			if (!rendered.has(sid))
 				continue;
 
 			for (let j = 0, o = this.children[0]; (o = this.children[j]) != null; j++) {
@@ -2159,9 +2178,13 @@ const CBIAbstractValue = CBIAbstractElement.extend(/** @lends LuCI.form.Abstract
 				}
 				else {
 					const title = this.stripTags(this.title).trim();
+					const message = _('Option "%s" must not be empty.').format(title || this.option);
 
-					return Promise.reject(new TypeError(
-						_('Option "%s" must not be empty.').format(title || this.option)));
+					// The modal dialog saves silently, so mark the field and refresh the tab error counts.
+					this.getUIElement(section_id)?.setInvalid(message);
+					ui.tabs.updateTabs(null, this.map.root);
+
+					return Promise.reject(new TypeError(message));
 				}
 			}
 			else if (this.forcewrite || !isEqual(cval, fval)) {
@@ -2450,13 +2473,18 @@ const CBITypedSection = CBIAbstractSection.extend(/** @lends LuCI.form.TypedSect
 			if (this.map.readonly !== true) {
 				ui.addValidator(nameEl, 'uciname', true, (v) => {
 					const button = createEl.querySelector('.cbi-section-create > .cbi-button-add');
-					if (v !== '') {
-						button.disabled = null;
-						return true;
-					}
-					else {
+					if (v === '') {
 						button.disabled = true;
 						return _('Expecting: %s').format(_('non-empty value'));
+					}
+					else if (this.map.data.get(config_name, v) != null) {
+						/* uci add with an existing name would change the type of that section */
+						button.disabled = true;
+						return _('A section named "%s" already exists').format(v);
+					}
+					else {
+						button.disabled = null;
+						return true;
 					}
 				}, 'blur', 'keyup');
 			}
@@ -2768,14 +2796,16 @@ const CBITableSection = CBITypedSection.extend(/** @lends LuCI.form.TableSection
 	 * @private
 	 * @param {string} section_id
 	 * @param {boolean} put_next
+	 * @param {Event} ev
 	 * @param {string} name
 	 * @returns {null}
 	 */
 	handleClone(section_id, put_next, ev, name) {
 		let config_name = this.uciconfig || this.map.config;
 
-		this.map.data.clone(config_name, this.sectiontype, section_id, put_next, name);
-		return this.map.save(null, true);
+		return this.map.save(() => {
+			this.map.data.clone(config_name, this.sectiontype, section_id, put_next, name);
+		}, true);
 	},
 
 	/**
@@ -3829,7 +3859,12 @@ const CBITableSection = CBITypedSection.extend(/** @lends LuCI.form.TableSection
 		const stackedMap = activeMap && (activeMap.parent !== parent || activeMap.section !== section_id);
 
 		return (stackedMap ? activeMap.save(null, true) : Promise.resolve()).then(L.bind(() => {
+			const old_id = section_id;
+
 			section_id = sref['.name'];
+
+			if (stackedMap && activeMap.addedSection === old_id)
+				activeMap.addedSection = section_id;
 
 			let m;
 
@@ -3903,6 +3938,7 @@ const CBITableSection = CBITypedSection.extend(/** @lends LuCI.form.TableSection
 						E('div', { 'class': 'button-row' }, [
 							E('button', {
 								'class': 'btn cbi-button',
+								'data-modal-cancel': true,
 								'click': ui.createHandlerFn(this, 'handleModalCancel', m)
 							}, [ _('Dismiss') ]), ' ',
 							E('button', {
@@ -5871,6 +5907,144 @@ const CBIFileUpload = CBIValue.extend(/** @lends LuCI.form.FileUpload.prototype 
 });
 
 /**
+ * @class FileUploadList
+ * @memberof LuCI.form
+ * @augments LuCI.form.DynamicList
+ * @hideconstructor
+ * @classdesc
+ *
+ * The `FileUploadList` element wraps a {@link LuCI.ui.FileUploadList} widget
+ * and offers the ability to select multiple remote files below a root
+ * directory, to upload further files into it and to delete files from it.
+ * The values are stored as absolute paths unless
+ * [absolute_path]{@link LuCI.form.FileUploadList#absolute_path} is disabled.
+ *
+ * @param {LuCI.form.Map|LuCI.form.JSONMap} form
+ * The configuration form to which this section is added. It is automatically passed
+ * by [option()]{@link LuCI.form.AbstractSection#option} or
+ * [taboption()]{@link LuCI.form.AbstractSection#taboption} when adding the
+ * option to the section.
+ *
+ * @param {LuCI.form.AbstractSection} section
+ * The configuration section this option is added. It is automatically passed
+ * by [option()]{@link LuCI.form.AbstractSection#option} or
+ * [taboption()]{@link LuCI.form.AbstractSection#taboption} when adding the
+ * option to the section.
+ *
+ * @param {string} option
+ * The name of the UCI option to map.
+ *
+ * @param {string} [title]
+ * The title caption of the option element.
+ *
+ * @param {string} [description]
+ * The description text of the option element.
+ */
+const CBIFileUploadList = CBIDynamicList.extend(/** @lends LuCI.form.FileUploadList.prototype */ {
+	__name__: 'CBI.FileUploadList',
+
+	__init__(...args) {
+		this.super('__init__', args);
+
+		this.enable_upload = false;
+		this.enable_remove = false;
+		this.root_directory = '/etc/luci-uploads';
+		this.absolute_path = true;
+	},
+
+	/**
+	 * Toggle file upload functionality.
+	 *
+	 * When set to `true`, the underlying widget provides a button which lets
+	 * the user select and upload local files into the root directory.
+	 * Note that this is merely a cosmetic feature: remote upload access is
+	 * controlled by the session ACL rules.
+	 * The default of `false` means file upload functionality is hidden.
+	 * The default of `true` means file upload functionality is displayed.
+	 *
+	 * @memberof LuCI.form.FileUploadList.prototype
+	 * @member enable_upload
+	 * @type {boolean}
+	 * @default false
+	 */
+
+	/**
+	 * Toggle remote file delete functionality.
+	 *
+	 * When set to `true`, the underlying widget provides buttons which let
+	 * the user delete files from the root directory. Note that this is merely
+	 * a cosmetic feature: remote delete permissions are controlled by the
+	 * session ACL rules.
+	 * The default of `false` means file removal buttons are hidden.
+	 * The default of `true` means file removal buttons are displayed.
+	 *
+	 * @memberof LuCI.form.FileUploadList.prototype
+	 * @member enable_remove
+	 * @type {boolean}
+	 * @default false
+	 */
+
+	/**
+	 * Specify the directory holding the selectable files.
+	 *
+	 * The files in this directory are offered as choices and uploaded files
+	 * are stored here. Note that this is merely a cosmetic feature: remote
+	 * file access and directory listing permissions are controlled by the
+	 * session ACL rules.
+	 *
+	 * The default is `/etc/luci-uploads`.
+	 *
+	 * @memberof LuCI.form.FileUploadList.prototype
+	 * @member root_directory
+	 * @type {string}
+	 * @default /etc/luci-uploads
+	 */
+
+	/**
+	 * Store absolute paths instead of file names.
+	 *
+	 * When set to `true`, the values are the absolute paths of the selected
+	 * files like with {@link LuCI.form.FileUpload}. When set to `false`, the
+	 * values are the file names relative to the root directory.
+	 *
+	 * The default is `true`.
+	 *
+	 * @memberof LuCI.form.FileUploadList.prototype
+	 * @member absolute_path
+	 * @type {boolean}
+	 * @default true
+	 */
+
+	/**
+	 * @private
+	 * @param {string} section_id
+	 * @param {number} option_index
+	 * @param {string} cfgvalue
+	 * @returns {Node}
+	 */
+	renderWidget(section_id, option_index, cfgvalue) {
+		const value = (cfgvalue != null) ? cfgvalue : this.default;
+
+		const widget = new ui.FileUploadList(L.toArray(value), this.transformChoices(), {
+			id: this.cbid(section_id),
+			sort: this.keylist,
+			allowduplicates: this.allowduplicates,
+			optional: this.optional || this.rmempty,
+			datatype: this.datatype,
+			placeholder: this.placeholder,
+			validate: this.getValidator(section_id),
+			enable_upload: this.enable_upload,
+			enable_remove: this.enable_remove,
+			root_directory: this.root_directory,
+			absolute_path: this.absolute_path,
+			disabled: (this.readonly != null) ? this.readonly : this.map.readonly
+		});
+
+		return widget.render();
+	}
+});
+
+/**
  * @class DirectoryPicker
  * @memberof LuCI.form
  * @augments LuCI.form.Value
@@ -6129,7 +6303,15 @@ const CBISectionValue = CBIValue.extend(/** @lends LuCI.form.SectionValue.protot
 	 * @returns {null}
 	 */
 	checkDepends(section_id) {
-		this.subsection.checkDepends(section_id);
+		/*
+		 * The subsection is only rendered within the field of this option,
+		 * e.g. not in the table of a grid section if the option is
+		 * modalonly. Checking all its sections without the field is
+		 * useless and very slow with many section instances.
+		 */
+		if (this.map.findElement('data-field', this.cbid(section_id)))
+			this.subsection.checkDepends(section_id);
+
 		return CBIValue.prototype.checkDepends.apply(this, [ section_id ]);
 	},
 
@@ -6240,6 +6422,7 @@ return baseclass.extend(/** @lends LuCI.form.prototype */ {
 	Button: CBIButtonValue,
 	HiddenValue: CBIHiddenValue,
 	FileUpload: CBIFileUpload,
+	FileUploadList: CBIFileUploadList,
 	DirectoryPicker: CBIDirectoryPicker,
 	SectionValue: CBISectionValue
 });
