@@ -4,6 +4,7 @@
 'require form';
 'require ui';
 'require view';
+'require request';
 
 const APK_DIR = '/etc/apk/keys/';
 const OPKG_DIR = '/etc/opkg/keys/';
@@ -66,11 +67,11 @@ function saveKeyFile(keyContent, file, fileContent) {
 }
 
 function removeKey(ev, key) {
-	L.showModal(_('Delete key'), [
+	ui.showModal(_('Delete key'), [
 		E('div', _('Really delete the following software repository public key?')),
 		E('pre', [ key.filename ]),
 		E('div', { class: 'right' }, [
-			E('div', { class: 'btn', click: L.hideModal }, _('Cancel')),
+			E('div', { class: 'btn', click: ui.hideModal }, _('Cancel')),
 			' ',
 			E('div', {
 				class: 'btn danger',
@@ -112,7 +113,7 @@ function addKey(ev, file, fileContent) {
 	if (/^https?:\/\/\S+$/i.test(key) && !fileContent) {
 		ui.addTimeLimitedNotification(_('Fetching key from URL…'), [], 5000, 'info');
 
-		L.Request.request(key, { method: 'GET' }).then(res => {
+		request.request(key, { method: 'GET' }).then(res => {
 			if (res.status !== 200) {
 				ui.addTimeLimitedNotification(_('Failed to fetch key'), [
 					E('p', _('HTTP error %d').format(res.status)),

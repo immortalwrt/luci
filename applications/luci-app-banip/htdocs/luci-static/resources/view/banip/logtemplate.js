@@ -1,5 +1,9 @@
 'use strict';
 'require rpc';
+'require fs';
+'require baseclass';
+'require poll';
+'require view';
 
 const callLogRead = rpc.declare({
 	object: 'log',
@@ -9,26 +13,38 @@ const callLogRead = rpc.declare({
 });
 
 function Logview(logtag, name) {
-	return L.view.extend({
+	return view.extend({
 		load: () => Promise.resolve(),
 
 		render: function () {
+			const pad = n => String(n).padStart(2, '0');
+			const fmt = entry => {
+				const d = new Date(entry.time);
+				const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+				const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+				return `[${date}-${time}] ${entry.msg}`;
+			};
+
+			/* read via logd (ubus), fall back to the logread command e.g. with syslog-ng, null if both fail */
+			const fetchLog = () => callLogRead(1000, false, true).then(res =>
+				(res?.log ?? [])
+					.filter(entry => !logtag || entry.msg.includes(logtag))
+					.map(fmt)
+			).catch(() =>
+				fs.exec_direct('/sbin/logread', ['-e', logtag || '.']).then(out =>
+					String(out ?? '').split('\n').filter(line => line.trim()).slice(-1000)
+				).catch(() => null)
+			);
+
 			const pollFn = () => {
-				return callLogRead(1000, false, true).then(res => {
+				return fetchLog().then(lines => {
 					const logEl = document.getElementById('logfile');
 					if (!logEl) return;
-					const filtered = (res?.log ?? [])
-						.filter(entry => !logtag || entry.msg.includes(logtag))
-						.map(entry => {
-							const d = new Date(entry.time);
-							const pad = n => String(n).padStart(2, '0');
-							const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-							const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-							return `[${date}-${time}] ${entry.msg}`;
-						});
-					const text = filtered.length > 0
-						? filtered.join('\n')
-						: _('No %s related logs yet!').format(name);
+					const text = lines === null
+						? _('Unable to read the system log, neither logd nor logread is available.')
+						: lines.length > 0
+							? lines.join('\n')
+							: _('No %s related logs yet!').format(name);
 					/* skip unchanged content, only follow the tail if the view is already at the bottom */
 					if (text === logEl.value) return;
 					const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 20;
@@ -38,7 +54,7 @@ function Logview(logtag, name) {
 			};
 
 			this._pollFn = pollFn;
-			L.Poll.add(pollFn);
+			poll.add(pollFn);
 
 			return E('div', { class: 'cbi-map' }, [
 				E('div', { class: 'cbi-section' }, [
@@ -56,7 +72,7 @@ function Logview(logtag, name) {
 
 		unload: function () {
 			if (this._pollFn) {
-				L.Poll.remove(this._pollFn);
+				poll.remove(this._pollFn);
 				this._pollFn = null;
 			}
 		},
@@ -67,4 +83,4 @@ function Logview(logtag, name) {
 	});
 }
 
-return L.Class.extend({ Logview });
+return baseclass.extend({ Logview });

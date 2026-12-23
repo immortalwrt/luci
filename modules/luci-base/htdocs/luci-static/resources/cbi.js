@@ -910,52 +910,6 @@ String.nobr = function()
 	return ''.nobr.apply(arguments[0], a);
 }
 
-if (window.NodeList && !NodeList.prototype.forEach) {
-	NodeList.prototype.forEach = function (callback, thisArg) {
-		thisArg = thisArg || window;
-		for (var i = 0; i < this.length; i++) {
-			callback.call(thisArg, this[i], i, this);
-		}
-	};
-}
-
-if (!window.requestAnimationFrame) {
-	window.requestAnimationFrame = function(f) {
-		window.setTimeout(function() {
-			f(new Date().getTime())
-		}, 1000/30);
-	};
-}
-
-
-/**
- * Return the element for input which may be an element or an id.
- * @param {Element|string} e - Element or id.
- * @returns {HTMLElement|null}
- */
-function isElem(e) { return L.dom.elem(e) }
-
-/**
- * Test whether node matches a CSS selector.
- * @param {Node} node - Node to test.
- * @param {string} selector - CSS selector.
- * @returns {boolean}
- */
-function matchesElem(node, selector) { return L.dom.matches(node, selector) }
-
-/**
- * Find the parent matching selector from node upwards.
- * @param {Node} node - Starting node.
- * @param {string} selector - CSS selector to match ancestor.
- * @returns {HTMLElement|null}
- */
-function findParent(node, selector) { return L.dom.parent(node, selector) }
-
-/**
- * Create DOM elements using {@link L.dom.create} helper (convenience wrapper).
- * @returns {HTMLElement}
- */
-function E() { return L.dom.create.apply(L.dom, arguments) }
 
 /**
  * Initialize a dropdown element into an {@link L.ui.Dropdown} instance and bind it.
@@ -971,41 +925,19 @@ function cbi_dropdown_init(sb) {
 	return dl.bind(sb);
 }
 
-/**
- * Update or initialize a table UI widget with new data.
- * @param {HTMLElement|string} table - Table element or selector.
- * @param {...Node[]} data - Data to update the table with.
- * @param {string} [placeholder] - Placeholder text when empty.
- */
-function cbi_update_table(table, data, placeholder) {
-	const target = isElem(table) ? table : document.querySelector(table);
-
-	if (!isElem(target))
-		return;
-
-	let t = L.dom.findClassInstance(target);
-
-	if (!(t instanceof L.ui.Table)) {
-		t = new L.ui.Table(target);
-		L.dom.bindClassInstance(target, t);
-	}
-
-	t.update(data, placeholder);
-}
-
 
 document.addEventListener('DOMContentLoaded', function() {
-	document.addEventListener('validation-failure', function(ev) {
-		if (ev.target === document.activeElement)
-			L.showTooltip(ev);
-	});
-
-	document.addEventListener('validation-success', function(ev) {
-		if (ev.target === document.activeElement)
-			L.hideTooltip(ev);
-	});
-
 	L.require('ui').then(function(ui) {
+		document.addEventListener('validation-failure', function(ev) {
+			if (ev.target === document.activeElement)
+				ui.showTooltip(ev);
+		});
+
+		document.addEventListener('validation-success', function(ev) {
+			if (ev.target === document.activeElement)
+				ui.hideTooltip(ev);
+		});
+
 		document.querySelectorAll('.table').forEach(cbi_update_table);
 	});
 });

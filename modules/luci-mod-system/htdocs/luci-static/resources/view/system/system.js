@@ -163,10 +163,15 @@ return view.extend({
 		 * Logging
 		 */
 
-		o = s.taboption('logging', form.Value, 'log_size', _('System log buffer size'), "kiB");
+		o = s.taboption('logging', form.Value, 'log_size', _('System log size'), _('kiB: Sets maximum log file and maximum log buffer size, unless maximum log buffer size is specified separately'));
 		o.optional    = true;
 		o.placeholder = 128;
 		o.datatype    = 'uinteger';
+
+		o = s.taboption('logging', form.Value, 'log_buffer_size', _('System log buffer size'), _('kiB: Sets maximum log buffer size independently of maximum log file size; default is the same maximum as for the log file size'));
+		o.optional    = true;
+		o.datatype    = 'uinteger';
+		o.depends('log_file', /.+/);
 
 		o = s.taboption('logging', form.Value, 'log_ip', _('External system log server'));
 		o.optional    = true;
@@ -294,12 +299,14 @@ return view.extend({
 
 			o = s.taboption('timesync', form.Flag, 'enable_server', _('Provide NTP server'));
 			o.ucisection = 'ntp';
+			o.retain = true;
 			o.depends('enabled', '1');
 
 			o = s.taboption('timesync', widgets.NetworkSelect, 'interface',
 				_('Bind NTP server'),
 				_('Provide the NTP server to the selected interface or, if unspecified, to all interfaces'));
 			o.ucisection = 'ntp';
+			o.retain = true;
 			o.depends('enable_server', '1');
 			o.multiple = false;
 			o.nocreate = true;
@@ -307,6 +314,7 @@ return view.extend({
 
 			o = s.taboption('timesync', form.Flag, 'use_dhcp', _('Use DHCP advertised servers'));
 			o.ucisection = 'ntp';
+			o.retain = true;
 			o.default = o.enabled;
 			o.depends('enabled', '1');
 
@@ -314,6 +322,7 @@ return view.extend({
 				_('List of upstream NTP server candidates with which to synchronize.'));
 			o.datatype = 'host(0)';
 			o.ucisection = 'ntp';
+			o.retain = true;
 			o.depends('enabled', '1');
 			o.load = function(section_id) {
 				return uci.get('system', 'ntp', 'server');

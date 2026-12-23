@@ -35,7 +35,7 @@ function validateBase64(section_id, value) {
 	if (value.length == 0)
 		return true;
 
-	if (value.length != 44 || !value.match(/^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?$/))
+	if (value.length != 44 || !value.match(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/))
 		return _('Invalid Base64 key string');
 
 	if (value[43] != "=" )
@@ -335,6 +335,23 @@ return network.registerProtocol('wireguard', {
 			return config;
 		};
 
+		function getImportPeer(publicKey, comment) {
+			const type = 'wireguard_' + s.section;
+			const [peer, ...duplicates] = publicKey
+				? uci.sections('network', type).filter(peer => peer.public_key === publicKey)
+				: [];
+
+			for (const duplicate of duplicates)
+				uci.remove('network', duplicate['.name']);
+
+			if (peer)
+				return peer['.name'];
+
+			const sid = uci.add('network', type);
+			uci.set('network', sid, 'description', comment || _('Imported peer configuration'));
+			return sid;
+		}
+
 		ss.handleApplyConfig = function(mode, nodes, comment, ev) {
 			const input = nodes.querySelector('textarea').value;
 			const error = nodes.querySelector('.alert-message');
@@ -363,23 +380,15 @@ return network.registerProtocol('wireguard', {
 						s.getOption('dns').getUIElement(s.section).setValue(config.interface_dns);
 
 					for (let pconf of config.peers) {
-						const sid = uci.add('network', 'wireguard_' + s.section);
+						const sid = getImportPeer(pconf.peer_publickey, comment);
 
-						uci.sections('network', 'wireguard_' + s.section, function(peer) {
-							if (peer.public_key == pconf.peer_publickey)
-								uci.remove('network', peer['.name']);
-						});
-
-						uci.set('network', sid, 'description', comment || _('Imported peer configuration'));
 						uci.set('network', sid, 'public_key', pconf.peer_publickey);
 						uci.set('network', sid, 'preshared_key', pconf.peer_presharedkey);
 						uci.set('network', sid, 'allowed_ips', pconf.peer_allowedips);
 						uci.set('network', sid, 'persistent_keepalive', pconf.peer_persistentkeepalive);
 
-						if (pconf.peer_endpoint) {
-							uci.set('network', sid, 'endpoint_host', pconf.peer_endpoint[0]);
-							uci.set('network', sid, 'endpoint_port', pconf.peer_endpoint[1]);
-						}
+						uci.set('network', sid, 'endpoint_host', pconf.peer_endpoint?.[0]);
+						uci.set('network', sid, 'endpoint_port', pconf.peer_endpoint?.[1]);
 					}
 
 					return s.map.save(null, true);
@@ -389,33 +398,21 @@ return network.registerProtocol('wireguard', {
 			}
 			else {
 				return getPublicAndPrivateKeyFromPrivate(config.interface_privatekey).then(function(keypair) {
-					const sid = uci.add('network', 'wireguard_' + s.section);
+					const sid = getImportPeer(keypair.pub, comment);
 					const pub = s.formvalue(s.section, 'public_key');
+					const pconf = config.peers.find(peer => peer.peer_publickey === pub);
 
-					uci.sections('network', 'wireguard_' + s.section, function(peer) {
-						if (peer.public_key == keypair.pub)
-							uci.remove('network', peer['.name']);
-					});
-
-					uci.set('network', sid, 'description', comment || _('Imported peer configuration'));
 					uci.set('network', sid, 'public_key', keypair.pub);
 					uci.set('network', sid, 'private_key', keypair.priv);
 
-					for (let pconf of config.peers) {
-						if (pconf.peer_publickey == pub) {
-							uci.set('network', sid, 'preshared_key', pconf.peer_presharedkey);
-							uci.set('network', sid, 'persistent_keepalive', pconf.peer_persistentkeepalive);
-							break;
-						}
-					}
+					uci.set('network', sid, 'preshared_key', pconf?.peer_presharedkey);
+					uci.set('network', sid, 'persistent_keepalive', pconf?.peer_persistentkeepalive);
 
 					/* the peer may use the addresses assigned to the imported interface */
-					if (config.interface_address)
-						uci.set('network', sid, 'allowed_ips', config.interface_address.map(function(addr) {
-							const ip = addr.split('/')[0];
-
-							return ip + (ip.indexOf(':') > -1 ? '/128' : '/32');
-						}));
+					uci.set('network', sid, 'allowed_ips', config.interface_address?.map(function(addr) {
+						const ip = addr.split('/')[0];
+						return ip + (ip.indexOf(':') > -1 ? '/128' : '/32');
+					}));
 
 					return s.map.save(null, true);
 				}).then(function() {
@@ -847,7 +844,8 @@ return network.registerProtocol('wireguard', {
 							'click'(ev) {
 								ev.preventDefault();
 
-								const blob = new Blob([peer_config], { type: 'text/plain' });
+								const current_config = node.querySelector('.client-config').textContent;
+								const blob = new Blob([current_config], { type: 'text/plain' });
 								const url = URL.createObjectURL(blob);
 								const a = document.createElement('a');
 

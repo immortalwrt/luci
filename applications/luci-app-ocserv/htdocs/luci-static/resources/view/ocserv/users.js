@@ -3,6 +3,8 @@
 'require fs';
 'require ui';
 'require rpc';
+'require view';
+'require uci';
 
 /* OpenConnect VPN JavaScript for LuCI 
    Converted from Lua to JavaScript by @systemcrash
@@ -16,11 +18,11 @@ const callRcInit = rpc.declare({
 	params: [ 'name', 'action' ],
 });
 
-return L.view.extend({
+return view.extend({
 	load() {
 		return Promise.all([
 			L.resolveDefault(fs.exec('/usr/bin/occtl', ['--json', 'show', 'users']).then(res => res.stdout), ''),
-			L.uci.load('ocserv'),
+			uci.load('ocserv'),
 		]);
 	},
 
@@ -79,17 +81,17 @@ return L.view.extend({
 			fs.exec('/usr/bin/occtl', ['disconnect', 'id', id]),
 			null
 		).then(() => {
-			L.ui.addNotification(null, E('p', _('User %s has been disconnected.').format(id)), 'info');
+			ui.addNotification(null, E('p', _('User %s has been disconnected.').format(id)), 'info');
 			// Reload the page to refresh the user list
 			window.location.reload();
 		}).catch(function(e) {
-			L.ui.addNotification(null, E('p', _('Failed to disconnect user: %s').format(e.message)), 'error');
+			ui.addNotification(null, E('p', _('Failed to disconnect user: %s').format(e.message)), 'error');
 		});
 	},
 
 	render([occtl_output]) {
 		const users = this.parseUsers(occtl_output);
-		const auth_method = L.uci.get('ocserv', 'config', 'auth');
+		const auth_method = uci.get('ocserv', 'config', 'auth');
 
 		const m = new form.Map('ocserv', _('OpenConnect VPN'));
 
@@ -197,9 +199,9 @@ return L.view.extend({
 	// 		// Restart ocserv after user changes
 	// 		return callRcInit('ocserv', 'restart');
 	// 	}).then(() => {
-	// 		L.ui.addNotification(null, E('p', _('Configuration saved and ocserv restarted.')), 'info');
+	// 		ui.addNotification(null, E('p', _('Configuration saved and ocserv restarted.')), 'info');
 	// 	}).catch(function(e) {
-	// 		L.ui.addNotification(null, E('p', _('Failed to restart ocserv: %s').format(e.message)), 'error');
+	// 		ui.addNotification(null, E('p', _('Failed to restart ocserv: %s').format(e.message)), 'error');
 	// 	});
 	// }
 	handleSave: null,
