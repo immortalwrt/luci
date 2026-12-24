@@ -7,7 +7,6 @@
 'require form';
 'require network';
 'require view';
-'require tools.firewall as fwtool';
 
 return view.extend({
 	load() {
@@ -18,7 +17,7 @@ return view.extend({
 
 	render(data) {
 		let m, s, o;
-		let hosts = fwtool.transformHostHints(null, data[0]?.hosts);
+		let hosts = data[0];
 
 		m = new form.Map('3cat', _('3cat'),
 			_('A simple TCP/UDP port forwarder via 3proxy.'));
@@ -46,9 +45,8 @@ return view.extend({
 		o.rmempty = false;
 
 		o = s.option(form.Value, 'dest_addr', _('Destination address'));
-		if (hosts && hosts.length > 0)
-			for (let i = 0; i < hosts[0].length; i++)
-				o.value(hosts[0][i], hosts[1][hosts[0][i]]);
+		for (const [addr, hint] of hosts.getIPHints())
+			o.value(addr, '%s (%s)'.format(addr, hint));
 		o.datatype = 'or(hostname, ipaddr)';
 		o.rmempty = false;
 
