@@ -37,14 +37,19 @@
 
     // Sidebar Header
     .sidenav-header {
+        container-type: inline-size;
         padding: 1.5rem 0.5rem;
         text-align: center;
 
         .brand {
             display: block;
-            margin: 0 2rem;
             font-size: 1.8rem;
-            font-family: "TypoGraphica";
+            @supports (font-size: 1cqi) {
+                font-size: clamp(1rem, calc(99cqi / var(--hostname-ems, 1)), 1.8rem);
+            }
+            overflow-wrap: anywhere;
+            text-wrap: balance;
+            font-family: var(--font-family-brand);
             color: var(--sidebar-brand-color);
             text-decoration: none;
             text-align: center;
@@ -428,7 +433,7 @@ header {
                     text-overflow: ellipsis;
                     white-space: nowrap;
                     font-size: 1.5rem;
-                    font-family: "TypoGraphica";
+                    font-family: var(--font-family-brand);
                     color: var(--header-color);
                     text-decoration: none;
                     cursor: default;
