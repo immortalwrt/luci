@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=4.0.0
-PKG_RELEASE:=4
+PKG_VERSION:=4.0.1
+PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 
 LUCI_TITLE:=IPsec VPN Manager

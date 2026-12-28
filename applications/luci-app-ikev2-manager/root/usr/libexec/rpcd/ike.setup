@@ -2,13 +2,13 @@
 'use strict';
 import * as fs from 'fs';
 import { acquire, read, run, request, command, require, message } from '../ike-manager/runtime.uc';
-import { home, state, config, profile, detected, retire } from '../ike-manager/compat.uc';
+import { home, state, config, profile, detected, retire, portState } from '../ike-manager/compat.uc';
 import { configure, recoverData } from '../ike-manager/identity.uc';
 import { transfer, backup, unpack, clearTransfers } from '../ike-manager/transfers.uc';
 
 const lib = fs.dirname(sourcepath()) + '/../ike-manager';
 const methods = {
-    status:{}, save:{host:'', address:'', out:'', internet:false, home:false, lan:'', dns:'',
+    status:{checkPort:false}, save:{takeover:'', host:'', address:'', out:'', internet:false, home:false, lan:'', dns:'',
                      pool:'', lpool:'', xpool:'', v2:false, xauth:false, l2tp:false,
                      psk:'', name:'', password:'', profile:''},
     backup:{}, begin:{}, append:{token:'', data:'', offset:0}, read:{token:'', offset:0},
@@ -51,11 +51,14 @@ function candidate(q) {
         require(type(q.name) == 'string' && !(q.name in c.users), '用户已存在，请在兼容协议管理页编辑');
         c.users[q.name] = {password:q.password, xauth:c.xauth, l2tp:c.l2tp};
     }
-    return {config:c, host:q.host};
+    return {config:c, host:q.host, takeover:q.takeover};
 }
 
 function main(op, q) {
-    if (op == 'status') return status();
+    if (op == 'status') {
+        if (q.checkPort === true) return config().l2tp ? {} : portState();
+        return status();
+    }
     if (op == 'retire') {
         clearTransfers();
         return retire();

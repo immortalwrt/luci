@@ -1,14 +1,14 @@
 'use strict';
 import * as fs from 'fs';
-import { acquire, read, require, run } from './runtime.uc';
-import { home, state, config, empty, resolve, validate, stockIdle, commitConfig, profile } from './compat.uc';
+import { acquire, read, require } from './runtime.uc';
+import { home, state, config, empty, resolve, validate, portState, releaseStock, commitConfig, profile } from './compat.uc';
 import { initialize, verifyIdentity, activateIdentity, replaceServer } from './pki.uc';
 import { seal, decodeArchive, digestOf } from './transfers.uc';
 
 const file = home + '/state.json';
 const archive = fs.dirname(sourcepath()) + '/ike-archive';
 
-export function checkConfig(c, db) {
+export function checkConfig(c, db, deferPort) {
     let defaults = empty();
     require(type(c) == 'object', '配置格式异常');
     for (let k in keys(c))
@@ -18,9 +18,10 @@ export function checkConfig(c, db) {
     require(length(sprintf('%J', c)) <= 262144, '配置文件过大');
     resolve(c);
     validate(c);
-    if (c.l2tp && !config().l2tp) {
-        require(!match(run(['netstat','-lnu']), /:1701[[:space:]]/), 'UDP 1701 已占用');
-        require(!stockIdle(), '请先释放系统 L2TP 端口');
+    if (!deferPort && c.l2tp && !config().l2tp) {
+        let port = portState();
+        require(!port.blocked, port.blocked);
+        require(!port.takeover, '请重新核对并确认接管，或先在兼容协议管理页释放系统 L2TP 端口');
     }
 };
 
@@ -38,10 +39,15 @@ export function configure(q) {
     require(db || q.host || c.xauth || c.l2tp || fs.lstat(state), '请选择协议或填写服务器地址');
     if (!db && q.host) db = initialize(q.host);
     c.host = db?.host ?? '';
-    checkConfig(c, db);
+    let takeover = q.takeover;
+    require(!takeover || (c.l2tp && !config().l2tp), 'L2TP 状态已变化，请重新核对');
+    checkConfig(c, db, !!takeover);
     if (db) verifyIdentity(db, false);
-    activate(db, c, !raw && db ? 'init' : null, '');
-    return {ok:true};
+    let apply = () => {
+        activate(db, c, !raw && db ? 'init' : null, '');
+        return {ok:true};
+    };
+    return takeover ? releaseStock(takeover, apply) : apply();
 };
 
 export function recoverData(data, restore) {

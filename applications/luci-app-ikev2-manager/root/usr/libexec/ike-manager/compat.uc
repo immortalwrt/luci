@@ -1,6 +1,6 @@
 'use strict';
 import * as fs from 'fs';
-import { command, run, request, require, directory, read, put } from './runtime.uc';
+import { command, run, request, require, message, directory, read, put } from './runtime.uc';
 
 const lib = fs.dirname(sourcepath());
 export const home = '/etc/ike-manager';
@@ -93,12 +93,84 @@ export function stockIdle() {
         let sections = filter(map(split(fs.readfile('/etc/xl2tpd/xl2tpd.conf') || '', '\n'),
                                   line => trim(line)), line => index(line, '[') == 0);
         if (length(sections) != 1 || sections[0] != '[global]') return false;
+        let secrets = fs.readfile('/etc/xl2tpd/xl2tp-secrets');
+        if (secrets == null || length(filter(split(secrets, '\n'), line =>
+            trim(line) && !match(trim(line), /^[;#]/)))) return false;
+        // This kernel prints six header lines before any tunnel or session.
+        let tunnels = fs.readfile('/proc/net/pppol2tp');
+        if (tunnels && length(filter(split(tunnels, '\n'), line => trim(line))) > 6) return false;
         let uci = run(['uci','-q','show','xl2tp']);
         return index(uci, "xl2tp.globals.use_legacy_config='1'") >= 0 &&
             !match(uci, /=(lac|lns|secret)(\n|$)/) &&
             index(run(['uci','-q','show','network']), ".proto='l2tp'") < 0 &&
             command(['/etc/init.d/xl2tpd','enabled']).rc === 0;
     } catch (e) { return false; }
+};
+
+const stock = '/etc/init.d/xl2tpd';
+
+function listener() {
+    return filter(split(run(['netstat','-lnup']), '\n'),
+        line => match(line, /^udp[^[:space:]]*[[:space:]]+[0-9]+[[:space:]]+[0-9]+[[:space:]]+[^[:space:]]+:1701[[:space:]]/));
+}
+
+function stockPid() {
+    let service = json(run(['ubus','call','service','list','{"name":"xl2tpd"}']));
+    let instances = service.xl2tpd?.instances ?? {};
+    let names = keys(instances);
+    if (!length(names)) return 0;
+    let instance = instances[names[0]];
+    if (length(names) != 1 || !instance.running || !instance.pid ||
+        index(instance.command ?? [], '/etc/xl2tpd/xl2tpd.conf') < 0) return -1;
+    return instance.pid;
+}
+
+// Called under the shared lock, both for review and again immediately before stop.
+export function portState() {
+    let lines = listener();
+    let enabledRc = command([stock,'enabled']).rc;
+    require(enabledRc === 0 || enabledRc === 1, '无法检查系统 xl2tpd 自启状态');
+    if (!length(lines) && enabledRc === 1) return {};
+    let pid = stockPid();
+    let owner = length(lines) ? match(lines[0], /([0-9]+)\/([^[:space:]]+)[[:space:]]*$/) : null;
+    if (length(lines) && (length(lines) != 1 || !owner || owner[1] != '' + pid || owner[2] != 'xl2tpd'))
+        return {blocked:'UDP 1701 已占用（' + (owner ? owner[0] : '未知进程') + '），请手动检查，未停用服务。'};
+    if (!stockIdle() || pid < 0 || (!!pid != !!length(lines)))
+        return {blocked:'系统 xl2tpd 有现有配置或状态异常，请先检查 L2TP 业务。'};
+    return {takeover:pid ? 'running' : 'stopped'};
+};
+
+function waitStock(running) {
+    for (let i = 0; i < 20; i++) {
+        if (running ? portState().takeover == 'running' : (!length(listener()) && !stockPid())) return true;
+        sleep(100);
+    }
+    return false;
+}
+
+// Only an enabled, idle system instance can enter this transaction.
+export function releaseStock(consent, apply) {
+    let before = portState();
+    require(!before.blocked, before.blocked);
+    require(before.takeover && before.takeover === consent, 'L2TP 服务状态已变化，请重新核对配置');
+    let running = consent == 'running';
+    try {
+        if (running) run([stock,'stop']);
+        require(waitStock(false), 'UDP 1701 未释放');
+        run([stock,'disable']);
+        require(command([stock,'enabled']).rc === 1, '系统 xl2tpd 自启仍然开启');
+        require(!length(listener()), 'UDP 1701 已被其他进程占用');
+        return apply();
+    } catch (e) {
+        let restored = false;
+        try {
+            if (command([stock,'enabled']).rc !== 0) run([stock,'enable']);
+            if (running && stockPid() == 0) run([stock,'start']);
+            restored = waitStock(running) && command([stock,'enabled']).rc === 0;
+        } catch (ignored) {}
+        require(false, message(e) + (restored ? '；已恢复系统 xl2tpd 原状态。' :
+            '；系统 xl2tpd 回滚未确认，请检查服务、自启和 UDP 1701。'));
+    }
 };
 
 function disconnect(c, old, kind) {
@@ -237,7 +309,10 @@ function status(c) {
     for (let name in ['address','dns','out','lpool','xpool','xauth','l2tp']) result[name] = c[name];
     result.listen = c.listen ?? c.address;
     result.hasPsk = !!c.psk;
-    result.stockIdle = !c.l2tp && stockIdle();
+    result.stockIdle = false;
+    if (!c.l2tp) {
+        try { result.stockIdle = !!portState().takeover; } catch (ignored) {}
+    }
     result.users = [];
     for (let n, u in c.users)
         push(result.users, {name:n, l2tp:u.l2tp, xauth:u.xauth});
@@ -294,9 +369,7 @@ export function main(op, q) {
     }
     if (op == 'releasePort') {
         require(!old.l2tp && stockIdle(), '检测到现有配置或系统服务未启用，未更改');
-        run(['/etc/init.d/xl2tpd','stop']);
-        run(['/etc/init.d/xl2tpd','disable']);
-        return {ok:true};
+        return releaseStock(portState().takeover, () => ({ok:true}));
     }
     let c = {...old, users:{...old.users}};
     if (op == 'configure') {

@@ -6,7 +6,7 @@
 
 const calls={};
 for(const [method,params] of Object.entries({
-    status:[],save:['host','address','out','dns','pool','lpool','xpool','v2','xauth','l2tp','psk','name','password','internet','home','lan','profile'],
+    status:['checkPort'],save:['host','address','out','dns','pool','lpool','xpool','v2','xauth','l2tp','psk','name','password','internet','home','lan','profile','takeover'],
     backup:[],begin:[],append:['token','data','offset'],read:['token','offset'],
     preview:['token','key'],restore:['token','key','digest'],discard:['token']
 })) {
@@ -95,7 +95,7 @@ async function preview(file,key){
 }
 return baseclass.extend({
     handleSave:null,handleSaveApply:null,handleReset:null,
-    load(){return calls.status();},
+    load(){return calls.status(false);},
     render(d){
         const root=E('div',{},[label('h2',_('IPsec Setup'))]);
         if(d.configured||d.initialized)root.append(...summary(d));
@@ -208,7 +208,7 @@ return baseclass.extend({
             label('p',_('Save generated credentials before applying. Leave existing accounts blank and manage their permissions on the L2TP and Cisco IPsec tab.'))]);
         const sync=()=>{identity.style.display=v.checked?"":"none";auth.hidden=!(l.checked||x.checked);auth.style.display=auth.hidden?'none':'';};
         v.onchange=l.onchange=x.onchange=sync;sync();
-        root.append(auth,row(button(_('Review'),()=>{
+        root.append(auth,row(button(_('Review'),async()=>{
             const values=[host,addr,out,dns,pool,lp,xp].map(e=>e.value.trim());
             if(!v.checked&&!d.initialized)values[0]="";
             const [h,a,o,r,p,b,c]=values;
@@ -226,11 +226,30 @@ return baseclass.extend({
                 throw Error(_('Enter both IPv4 endpoints'));
             const flags=[v.checked,x.checked,l.checked];
             const credentials=auth.hidden?['','','']:[psk.value,name.value.trim(),password.value];
+            const port=flags[2]?await calls.status(true):{};
+            if(port.blocked)throw Error(port.blocked);
+            const takeover=port.takeover||'';
+            const first=!d.configured&&!d.initialized;
+            const warning=takeover?[
+                label('h4',_('System L2TP service detected')),
+                label('p',takeover==='running'?_('System xl2tpd is using UDP 1701.'):_('System xl2tpd may claim UDP 1701 at boot.')),
+                label('p',_('Confirm that no other L2TP service needs this port. Setup will disable system xl2tpd and manage L2TP here. If setup fails, it will try to restore the previous service state.'))
+            ]:[];
+            const submit=takeover?(first?_('Release port and finish setup'):_('Release port and apply')):_('Apply');
             ui.showModal(_('Confirm'),[
-                ...summary({profile,access,host:h,address:a,out:o,dns:r,pool:p,lpool:b,xpool:c,v2:v.checked,xauth:x.checked,l2tp:l.checked}),
+                ...summary({profile,access,host:h,address:a,out:o,dns:r,pool:p,lpool:b,xpool:c,v2:flags[0],xauth:flags[1],l2tp:flags[2]}),
                 label('p',_('Changes may disconnect VPN clients.')),
-                row(button(_('Cancel'),close),button(_('Apply'),async()=>{
-                    await calls.save(...values,...flags,...credentials,access.internet,access.home,access.lan,JSON.stringify(profile));location.reload();
+                ...warning,
+                row(button(_('Cancel'),close),button(submit,async()=>{
+                    ui.showModal(_('Applying settings'),[label('p',_('Please wait until setup finishes before refreshing this page.'))]);
+                    try{
+                        const result=await calls.save(...values,...flags,...credentials,access.internet,access.home,access.lan,JSON.stringify(profile),takeover);
+                        if(result.ok!==true)throw Error(_('Could not confirm the result. Check the current settings.'));
+                    }catch(e){close();throw e;}
+                    ui.showModal(first?_('Setup complete'):_('Settings updated'),[
+                        label('p',flags[0]?_('Settings saved. Issue client certificates under IKEv2.'):_('Settings saved and applied.')),
+                        button(_('Done'),()=>location.reload(),true)
+                    ]);
                 },true))
             ]);
         },true)),label('p',_('Next, issue client certificates under IKEv2.')));
