@@ -3,14 +3,6 @@
 
 // Keep compatibility with the original RPC responses and localize them in LuCI.
 const messages = new Map([
-    ['无法检查系统 xl2tpd 自启状态', _('Could not check xl2tpd startup settings.')],
-    ['系统 xl2tpd 有现有配置或状态异常，请先检查 L2TP 业务。', _('Check the existing xl2tpd configuration and service state before proceeding.')],
-    ['L2TP 服务状态已变化，请重新核对配置', _('The L2TP service state changed. Review the settings again.')],
-    ['L2TP 状态已变化，请重新核对', _('L2TP settings changed. Review them again.')],
-    ['UDP 1701 未释放', _('UDP 1701 is still in use.')],
-    ['系统 xl2tpd 自启仍然开启', _('System xl2tpd is still enabled at boot.')],
-    ['UDP 1701 已被其他进程占用', _('Another process took UDP 1701.')],
-    ['请重新核对并确认接管，或先在兼容协议管理页释放系统 L2TP 端口', _('Review and confirm takeover or release the port on the legacy protocols tab.')],
     ['配置文件无效', _('Invalid configuration file')],
     ['监听设备必须有且仅有一个有效 IPv4 地址', _('The listening device must have exactly one usable IPv4 address.')],
     ['服务配置不完整', _('Incomplete service configuration')],
@@ -177,20 +169,28 @@ const messages = new Map([
     ['高级设置过长', _('Advanced settings too large')],
     ['用户已存在，请在兼容协议管理页编辑', _('User already exists. Edit this user on the legacy protocols tab.')],
     ['证书状态无效', _('Invalid certificate status')],
+    ['请重新核对并确认接管，或先在兼容协议管理页释放系统 L2TP 端口', _('Review and confirm the takeover again, or release the system L2TP port on the legacy protocols tab first.')],
+    ['L2TP 状态已变化，请重新核对', _('L2TP status changed. Review it again.')],
+    ['L2TP 服务状态已变化，请重新核对配置', _('L2TP service status changed. Review the settings again.')],
+    ['无法检查系统 xl2tpd 自启状态', _('Unable to check whether system xl2tpd starts at boot.')],
+    ['系统 xl2tpd 自启仍然开启', _('System xl2tpd is still enabled at startup.')],
+    ['UDP 1701 已被其他进程占用', _('Another process is using UDP 1701.')],
+    ['UDP 1701 未释放', _('UDP 1701 is still in use.')],
+    ['未知进程', _('Unknown process')],
+    ['系统 xl2tpd 有现有配置或状态异常，请先检查 L2TP 业务。', _('System xl2tpd is already configured or in an unexpected state. Check existing L2TP services first.')],
 ]);
 
 return baseclass.extend({
     message(value) {
         if (typeof value !== 'string') return _('Operation failed.');
-        const parts = value.split('；');
-        if (parts[1] === '已恢复系统 xl2tpd 原状态。')
-            return this.message(parts[0]) + ' ' + _('The original xl2tpd service state was restored.');
-        if (parts[1] === '系统 xl2tpd 回滚未确认，请检查服务、自启和 UDP 1701。')
-            return this.message(parts[0]) + ' ' + _('Rollback unconfirmed. Check system xl2tpd, startup settings and UDP 1701.');
-        if (value.startsWith('UDP 1701 已占用（'))
-            return _('UDP 1701 is in use by %s. Check the service manually.').format(value.split('（')[1].split('）')[0].replace('未知进程', _('an unknown process')));
         if (value.startsWith('strongSwan 加载失败 ')) return _('strongSwan failed to load %s').format(value.slice('strongSwan 加载失败 '.length));
         if (value.startsWith('执行失败 ')) return _('Command failed: %s').format(value.slice('执行失败 '.length));
+        const owner = /^UDP 1701 已占用（(.+)），请手动检查，未停用服务。$/.exec(value);
+        if (owner) return _('UDP 1701 is in use (%s). Check manually. No service was stopped.').format(messages.get(owner[1]) || owner[1]);
+        const restored = '；已恢复系统 xl2tpd 原状态。';
+        const uncertain = '；系统 xl2tpd 回滚未确认，请检查服务、自启和 UDP 1701。';
+        if (value.endsWith(restored)) return _('%s System xl2tpd was restored to its previous state.').format(this.message(value.slice(0, -restored.length)));
+        if (value.endsWith(uncertain)) return _('%s System xl2tpd rollback unconfirmed. Check the service, startup settings and UDP 1701.').format(this.message(value.slice(0, -uncertain.length)));
         return messages.get(value) || value;
     }
 });

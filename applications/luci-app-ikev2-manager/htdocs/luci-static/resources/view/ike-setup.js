@@ -227,27 +227,27 @@ return baseclass.extend({
             const flags=[v.checked,x.checked,l.checked];
             const credentials=auth.hidden?['','','']:[psk.value,name.value.trim(),password.value];
             const port=flags[2]?await calls.status(true):{};
-            if(port.blocked)throw Error(port.blocked);
+            if(port.blocked)throw Error(errors.message(port.blocked));
             const takeover=port.takeover||'';
             const first=!d.configured&&!d.initialized;
             const warning=takeover?[
                 label('h4',_('System L2TP service detected')),
-                label('p',takeover==='running'?_('System xl2tpd is using UDP 1701.'):_('System xl2tpd may claim UDP 1701 at boot.')),
-                label('p',_('Confirm that no other L2TP service needs this port. Setup will disable system xl2tpd and manage L2TP here. If setup fails, it will try to restore the previous service state.'))
+                label('p',takeover==='running'?_('The system xl2tpd service is using UDP 1701.'):_('The system xl2tpd service starts at boot and may occupy UDP 1701 after a restart.')),
+                label('p',_('Check that no other service needs L2TP. Continuing stops the system instance and disables it at startup so this app can manage L2TP. If applying the settings fails, the app will try to restore the previous state.'))
             ]:[];
-            const submit=takeover?(first?_('Release port and finish setup'):_('Release port and apply')):_('Apply');
+            const submit=takeover?(first?_('Release port and initialize'):_('Release port and apply')):_('Apply');
             ui.showModal(_('Confirm'),[
                 ...summary({profile,access,host:h,address:a,out:o,dns:r,pool:p,lpool:b,xpool:c,v2:flags[0],xauth:flags[1],l2tp:flags[2]}),
                 label('p',_('Changes may disconnect VPN clients.')),
                 ...warning,
                 row(button(_('Cancel'),close),button(submit,async()=>{
-                    ui.showModal(_('Applying settings'),[label('p',_('Please wait until setup finishes before refreshing this page.'))]);
+                    ui.showModal(_('Applying settings'),[label('p',_('Please wait until this finishes before refreshing the page.'))]);
                     try{
                         const result=await calls.save(...values,...flags,...credentials,access.internet,access.home,access.lan,JSON.stringify(profile),takeover);
-                        if(result.ok!==true)throw Error(_('Could not confirm the result. Check the current settings.'));
+                        if(result.ok!==true)throw Error(_('Save unconfirmed. Check the current settings.'));
                     }catch(e){close();throw e;}
-                    ui.showModal(first?_('Setup complete'):_('Settings updated'),[
-                        label('p',flags[0]?_('Settings saved. Issue client certificates under IKEv2.'):_('Settings saved and applied.')),
+                    ui.showModal(first?_('Initialization complete'):_('Settings updated'),[
+                        label('p',flags[0]?_('Settings saved. You can now issue client certificates under IKEv2.'):_('Settings saved and applied.')),
                         button(_('Done'),()=>location.reload(),true)
                     ]);
                 },true))

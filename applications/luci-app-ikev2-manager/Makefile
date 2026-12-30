@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=4.0.1
-PKG_RELEASE:=1
+PKG_VERSION:=4.0.2
+PKG_RELEASE:=7
 PKG_LICENSE:=MIT
 
 LUCI_TITLE:=IPsec VPN Manager
@@ -21,7 +21,7 @@ LUCI_DEPENDS:=+ikev2-manager-core +firewall4 +luci-base +rpcd \
     +strongswan-mod-kernel-netlink +strongswan-mod-socket-default +strongswan-mod-x509 \
     +strongswan-mod-pem +strongswan-mod-openssl +strongswan-mod-pkcs8 \
     +strongswan-mod-revocation
-LUCI_EXTRA_DEPENDS:=ikev2-manager-core (>=4.0.0-r1)
+LUCI_EXTRA_DEPENDS:=ikev2-manager-core (>=$(PKG_VERSION)-r$(PKG_RELEASE))
 
 define Package/luci-app-ikev2-manager/preinst
 #!/bin/sh
