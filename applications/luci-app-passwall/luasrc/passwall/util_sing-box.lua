@@ -32,7 +32,7 @@ function check_geoview()
 		GEO_VAR.OK = (api.finded_com("geoview") and api.compare_versions(api.get_app_version("geoview"), ">=", "0.1.10")) and 1 or 0
 	end
 	if GEO_VAR.OK == 0 then
-		api.log("！！！注意：缺少 Geoview 组件或版本过低，Sing-Box 分流无法启用！")
+		api.log(0, api.i18n.translate("!!! Note: Geo rules cannot be used if the Geoview component is missing or the version is too low."))
 	else
 		GEO_VAR.DIR = GEO_VAR.DIR or (api.uci_get_c("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"):match("^(.*)/")
 		GEO_VAR.SITE_PATH = GEO_VAR.SITE_PATH or (GEO_VAR.DIR .. "/geosite.dat")
@@ -58,7 +58,7 @@ function geo_convert_srs(var)
 			bin, prefix, geo_path, rule_name, output_srs_file)
 		local code, out = api.exec_call(cmd)
 		if code ~= 0 or not fs.access(output_srs_file) then
-			api.log(string.format("  - %s:%s 转换为srs格式：%s [%s]", prefix, rule_name, "failed!", out))
+			api.log(0, api.i18n.translatef("%s:%s convert to srs failed! [%s]", prefix, rule_name, out))
 		end
 	end
 end
@@ -1283,6 +1283,7 @@ function gen_config(var)
 	local route = {
 		rules = {}
 	}
+	local ipv6_wireguard_tags = {}
 
 	local experimental = nil
 
@@ -1464,7 +1465,7 @@ function gen_config(var)
 			end
 
 			if not NO_RUN and run_in_global then
-				api.log("  - 加载 Sing-Box URLTest 节点【" .. (_node.remarks or "") .. "】，子节点数量：" .. #(ut_nodes or {}))
+				api.log(2, api.i18n.translatef("Loading Sing-Box URLTest node [%s] with %s child nodes.", (_node.remarks or ""), #(ut_nodes or {})))
 			end
 
 			local valid_nodes = {}
@@ -1678,6 +1679,7 @@ function gen_config(var)
 				elseif _node_id == "_default" and rule_name ~= "default" then
 					return "default"
 				elseif _node_id then
+					local target_node = get_node_by_id(_node_id)
 					local proxy_table = {
 						fragment = singbox_settings.fragment == "1",
 						record_fragment = singbox_settings.record_fragment == "1",
@@ -1689,7 +1691,24 @@ function gen_config(var)
 						proxy_table.to_node = _node_id
 						return gen_outbound_get_tag(flag, preproxy_node_id, rule_name, proxy_table)
 					else
-						return gen_outbound_get_tag(flag, _node_id, rule_name, proxy_table)
+						local outbound_tag = gen_outbound_get_tag(flag, _node_id, rule_name, proxy_table)
+						if target_node and target_node.protocol == "wireguard" then
+							local addresses = target_node.wireguard_local_address
+							local has_address = false
+							local ipv6_only = true
+							if type(addresses) ~= "table" then addresses = { addresses } end
+							for _, address in ipairs(addresses) do
+								if address and address ~= "" then
+									has_address = true
+									local ip = address:match("^([^/]+)")
+									if not api.is_ipv6(ip) then ipv6_only = false end
+								end
+							end
+							if outbound_tag and has_address and ipv6_only then
+								ipv6_wireguard_tags[outbound_tag] = true
+							end
+						end
+						return outbound_tag
 					end
 				end
 				return nil
@@ -1813,9 +1832,10 @@ function gen_config(var)
 					if e.network then
 						local network = {}
 						string.gsub(e.network, '[^' .. "," .. ']+', function(w)
-							table.insert(network, w)
+							w = api.trim(w)
+							if w ~= "" then table.insert(network, w) end
 						end)
-						rule.network = network
+						rule.network = #network > 0 and network or nil
 					end
 
 					if e.source then
@@ -1857,6 +1877,8 @@ function gen_config(var)
 						local port = {}
 						local port_range = {}
 						string.gsub(e.port, '[^' .. "," .. ']+', function(w)
+							w = api.trim(w)
+							if w == "" then return end
 							if tonumber(w) and tonumber(w) >= 1 and tonumber(w) <= 65535 then
 								table.insert(port, tonumber(w))
 							else
@@ -1868,6 +1890,7 @@ function gen_config(var)
 					end
 
 					local rule_set = {}
+					local has_domain_match = false
 
 					if e.domain_list then
 						local domain_table = {
@@ -1916,6 +1939,7 @@ function gen_config(var)
 						rule.domain_keyword = #domain_table.domain_keyword > 0 and domain_table.domain_keyword or nil
 						rule.domain_regex = #domain_table.domain_regex > 0 and domain_table.domain_regex or nil
 						rule.rule_set = #domain_table.rule_set > 0 and domain_table.rule_set or nil
+						has_domain_match = rule.domain or rule.domain_suffix or rule.domain_keyword or rule.domain_regex or rule.rule_set
 						if inner_fakedns == "1" and node[e[".name"] .. "_fakedns"] == "1" then
 							domain_table.fakedns = true
 						end
@@ -1960,8 +1984,21 @@ function gen_config(var)
 					end
 
 					rule.rule_set = #rule_set > 0 and rule_set or nil --适配srs
+					if not (has_domain_match or rule.ip_cidr or rule.ip_is_private or rule.rule_set or
+						rule.network or rule.port or rule.port_range) then
+						return
+					end
 					rule.invert = e.invert == "1" and true or nil
 
+					if ipv6_wireguard_tags[outboundTag] and has_domain_match then
+						-- 纯 IPv6 WireGuard 出口先按 IPv6 解析目标域名。
+						local resolve_rule = api.clone(rule)
+						resolve_rule.action = "resolve"
+						resolve_rule.strategy = "ipv6_only"
+						resolve_rule.server = "remote"
+						resolve_rule.outbound = nil
+						table.insert(rules, resolve_rule)
+					end
 					table.insert(rules, rule)
 				end
 			end)
@@ -2236,7 +2273,8 @@ function gen_config(var)
 							end
 						end
 						dns_rule.client_subnet = remote_dns_client_ip
-						if value.outboundTag ~= COMMON.default_outbound_tag and (remote_server.address or remote_server.server) then
+						local ipv4_remote_dns = remote_server.server and api.is_ip(remote_server.server) and not api.is_ipv6(remote_server.server)
+						if value.outboundTag ~= COMMON.default_outbound_tag and (remote_server.address or remote_server.server) and not (ipv6_wireguard_tags[value.outboundTag] and ipv4_remote_dns) then
 							local remote_dns_server = api.clone(remote_server)
 							remote_dns_server.tag = value.shunt_tag
 							local is_local = (remote_server.address and api.is_local_ip(remote_server.address)) or

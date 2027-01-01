@@ -112,11 +112,7 @@ o.template = m:template_path("/cbi/nodes_listvalue")
 o:value("", translate("Close"))
 o.group = {""}
 
-current_node_id = m:get(s.section, "node")
-local node_value = s.fields["node"]:formvalue(s.section)
-if node_value then
-	current_node_id = node_value
-end
+current_node_id = api.cbi_preview_node(s, shunt_list)
 current_node = current_node_id and m:get(current_node_id) or {}
 
 -- Shunt Start
@@ -126,6 +122,7 @@ if (has_singbox or has_xray) and #nodes_table > 0 then
 			local shunt_lua = loadfile("/usr/lib/lua/luci/model/cbi/passwall/client/include/shunt_options.lua")
 			setfenv(shunt_lua, getfenv(1))(m, s, {
 				node = current_node,
+				node_list = api.get_node_list(nodes_table),
 				verify_option = s.fields["node"],
 				tab = "Shunt",
 				tab_desc = translate("Shunt Rule"),
@@ -819,15 +816,15 @@ o.cfgvalue = function(t, n)
 	return string.format('<font color="red">%s</font>', translate("It is recommended to disable logging during regular use to reduce system overhead."))
 end
 
-s:tab("faq", "FAQ")
-o = s:taboption("faq", DummyValue, "")
-o.template = m:template_path("/global/faq")
-
 s:tab("maintain", translate("Maintain"))
 o = s:taboption("maintain", DummyValue, "")
 o.template = m:template_path("/global/backup")
 
-m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = api.jsonc.stringify(shunt_list) })
+s:tab("faq", "FAQ")
+o = s:taboption("faq", DummyValue, "")
+o.template = m:template_path("/global/faq")
+
+m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = shunt_list })
 
 -- [[ Socks Server ]]--
 o = s:taboption("Main", Flag, "socks_enabled", "Socks " .. translate("Main switch"))
@@ -854,40 +851,37 @@ function s2.create(e, t)
 	luci.http.redirect(e.extedit:format(uid))
 end
 function s2.remove(e, t)
-	local new_node = ""
-	local node0 = m:get("@nodes[0]") or nil
-	if node0 then
-		new_node = node0[".name"]
+	local map = e.map
+	if map:get("@global[0]", "node") == t then
+		local first_node = map:get("@nodes[0]")
+		map:set("@global[0]", "node", first_node and first_node[".name"] or "")
 	end
-	if (m:get("@global[0]", "node") or "") == t then
-		m:set('@global[0]', "node", new_node)
-	end
-	m:foreach("acl_rule", function(s)
-		if s["node"] and s["node"] == t then
-			m:set(s[".name"], "node", "default")
+	map:foreach("acl_rule", function(s)
+		if s.node == t then
+			map:set(s[".name"], "node", "default")
 		end
 	end)
-	m:foreach("nodes", function(s)
-		local list_name = s["urltest_node"] and "urltest_node" or (s["balancing_node"] and "balancing_node")
-		if list_name then
-			local nodes = m.uci:get_list(api.c_config, s[".name"], list_name)
-			if nodes then
-				local changed = false
-				local new_nodes = {}
-				for _, node in ipairs(nodes) do
-					if node ~= t then
-						table.insert(new_nodes, node)
-					else
-						changed = true
-					end
-				end
-				if changed then
-					api.uci_set_c(s[".name"], list_name, new_nodes)
-				end
+
+	local function remove_from_list(s, option)
+		local nodes = s[option]
+		if not nodes then return end
+		if type(nodes) ~= "table" then nodes = { nodes } end
+		local remaining = {}
+		for _, node in ipairs(nodes) do
+			if node ~= t then
+				remaining[#remaining + 1] = node
 			end
 		end
-		if s["fallback_node"] == t then
-			m:del(s[".name"], "fallback_node")
+		if #remaining < #nodes then
+			map:set(s[".name"], option, remaining)
+		end
+	end
+
+	map:foreach("nodes", function(s)
+		remove_from_list(s, "urltest_node")
+		remove_from_list(s, "balancing_node")
+		if s.fallback_node == t then
+			map:del(s[".name"], "fallback_node")
 		end
 	end)
 	TypedSection.remove(e, t)
@@ -930,6 +924,7 @@ end
 
 local o_node = s.fields["node"]
 local o_socks = s2.fields["node"]
+o_socks.lv_static_choices = true
 for k, v in pairs(socks_list) do
 	o_node:value(v.id, v["remark"])
 	o_node.group[#o_node.group+1] = (v.group and v.group ~= "") and v.group or translate("default")

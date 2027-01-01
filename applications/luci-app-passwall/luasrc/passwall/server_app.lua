@@ -15,7 +15,7 @@ local require_dir = "luci.passwall."
 local function log(...)
 	local f, err = io.open(LOG_APP_FILE, "a")
 	if f and err == nil then
-		local str = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+		local str = os.date("%Y-%m-%d %H:%M:%S: ") .. api.format_log(...)
 		f:write(str .. "\n")
 		f:close()
 	end
@@ -54,8 +54,13 @@ local function remove_firewall_rules(defer_commit)
 	return false
 end
 
+local function stop_processes()
+	cmd(string.format("/bin/busybox pgrep -f '^%s/' | xargs -r kill -9 >/dev/null 2>&1", TMP_BIN_PATH))
+end
+
 local function start()
-	local enabled = tonumber(api.uci_get_s("@global[0]", "enable") or 0)
+	stop_processes()
+	local enabled = tonumber(api.uci_get_s("global", "enable") or api.uci_get_s("@global[0]", "enable") or 0)
 	if enabled == nil or enabled == 0 then
 		return
 	end
@@ -164,7 +169,7 @@ local function start()
 					f:write(jsonc.stringify(config, 1))
 					f:close()
 				end
-				log(string.format("%s 生成配置文件并运行 - %s", remarks, config_file))
+				log(0, remarks .. " " .. api.i18n.translate("Generate configuration file and run") .. " - " .. config_file)
 			end
 
 			if bin then
@@ -189,7 +194,7 @@ local function start()
 end
 
 local function stop()
-	cmd(string.format("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/' | awk '{print $1}' | xargs kill -9 >/dev/null 2>&1", CONFIG_PATH))
+	stop_processes()
 	remove_firewall_rules()
 	api.remove(CONFIG_PATH, LOG_APP_FILE)
 end
